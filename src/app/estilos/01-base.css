@@ -62,8 +62,10 @@ p { text-wrap: pretty; }
 strong { font-weight: 650; }
 
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
-main a:not([class]) { color: var(--azul); text-decoration: underline; }
-main a:not([class]):hover { color: var(--azul-800); text-decoration-thickness: 2px; }
+/* Links de texto corrido. :where() zera a especificidade desta regra (fica igual à de um "a" simples),
+   para que regras de componente como ".filtros a" ou ".trilha a" sempre prevaleçam sobre ela. */
+main :where(a:not([class])) { color: var(--azul); text-decoration: underline; }
+main :where(a:not([class])):hover { color: var(--azul-800); text-decoration-thickness: 2px; }
 
 ::selection { background: var(--azul-200); color: var(--azul-950); }
 :focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; border-radius: 4px; }

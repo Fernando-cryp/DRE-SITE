@@ -6,8 +6,11 @@ import { Compartilhar } from "@/components/Compartilhar";
 import { Icone } from "@/components/Icones";
 import { CapaNoticia, CartaoNoticia, dataDaNoticia, enderecoDaCapa, enderecoDaNoticia } from "@/components/Noticia";
 import { Texto } from "@/components/Texto";
+import { Trilha } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { config } from "@/lib/config";
+import { jsonLd } from "@/lib/dados-estruturados";
+import { instituicao } from "@/lib/instituicao";
 import { usuarioAtual } from "@/lib/sessao";
 import { podePublicar, porSlug, relacionadas, resumo, situacao } from "@/modules/noticias/servico";
 
@@ -47,18 +50,24 @@ export default async function PaginaNoticia({ params }: Parametros) {
   const estado = situacao(noticia);
   const outras = await relacionadas(consulta, noticia);
   const endereco = `${config().url}${enderecoDaNoticia(noticia)}`;
+  const capa = enderecoDaCapa(noticia);
+  // Dados estruturados só para notícias públicas (rascunhos e agendadas não são indexados).
+  const artigo = estado === "publicada" && {
+    "@type": "NewsArticle",
+    headline: noticia.titulo,
+    datePublished: noticia.data,
+    articleSection: noticia.categoria,
+    mainEntityOfPage: endereco,
+    ...(capa && { image: [`${config().url}${capa}`] }),
+    publisher: { "@type": "GovernmentOrganization", name: instituicao.nome },
+  };
 
   return (
     <>
+      {artigo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(artigo) }} />}
       <article className="faixa secao">
         <div className="artigo">
-          <nav aria-label="Você está em" className="trilha">
-            <ol>
-              <li><Link href="/">Início</Link></li>
-              <li><Link href="/noticias">Notícias</Link></li>
-              <li><Link href={`/noticias?categoria=${noticia.categoriaId}`}>{noticia.categoria}</Link></li>
-            </ol>
-          </nav>
+          <Trilha passos={[{ href: "/noticias", rotulo: "Notícias" }, { href: `/noticias?categoria=${noticia.categoriaId}`, rotulo: noticia.categoria }]} />
           {estado !== "publicada" && <p className="aviso" role="note">{avisos[estado]}</p>}
           <header className="artigo-cabeca">
             <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="etiqueta">{noticia.categoria}</Link>

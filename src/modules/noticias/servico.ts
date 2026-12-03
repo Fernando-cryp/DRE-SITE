@@ -1,6 +1,6 @@
 import { dataValida } from "../auditorio/calendario.ts";
 import { criarSlug } from "../tutoriais/servico.ts";
-import { ErroDeUso, type Consulta, type Usuario } from "../usuarios/servico.ts";
+import { ErroDeUso, sim, type Consulta, type Usuario } from "../usuarios/servico.ts";
 
 export type Noticia = {
   id: number; slug: string; titulo: string; categoriaId: number; categoria: string; texto: string;
@@ -16,14 +16,14 @@ export const POR_PAGINA = 12;
 export type Dados = { titulo: string; categoriaId: number; texto: string; data: string; publicado: boolean };
 
 export const podePublicar = (u: Usuario | null) => Boolean(u && (u.administrador || u.editorNoticias));
-const sim = (v: unknown) => v === true || v === "t";
 /** Visível: publicada e com data que já chegou, no horário de São Paulo. */
 const VISIVEL = "(n.publicado AND n.publicada_em <= (now() AT TIME ZONE 'America/Sao_Paulo')::date)";
 
-const SELECAO = `SELECT n.id, n.slug, n.titulo, n.categoria_id, c.nome AS categoria, n.texto, n.capa,
+const selecao = (texto = "n.texto") => `SELECT n.id, n.slug, n.titulo, n.categoria_id, c.nome AS categoria, ${texto} AS texto, n.capa,
   to_char(n.publicada_em, 'YYYY-MM-DD') AS data, n.publicado, ${VISIVEL} AS visivel,
   to_char(n.atualizado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS atualizado_em
   FROM noticias n JOIN categorias c ON c.id = n.categoria_id`;
+const SELECAO = selecao();
 
 function ler(l: Record<string, any>): Noticia {
   return {
@@ -105,11 +105,26 @@ export async function excluirCategoria(q: Consulta, id: number) {
   if (!l) throw new ErroDeUso("Só é possível excluir uma categoria sem notícias.");
 }
 
-export async function listar(q: Consulta, filtro: Filtro & { limite?: number } = {}) {
+/**
+ * Lista de notícias. Com semTexto, o texto (até 50 mil caracteres cada) não é lido do banco
+ * e vem vazio: serve para telas que mostram só título, categoria, data e situação.
+ */
+export async function listar(q: Consulta, filtro: Filtro & { limite?: number; semTexto?: boolean } = {}) {
   const valores: unknown[] = [];
   const onde = condicoes(filtro, valores);
   const limite = valores.push(filtro.limite ?? 100);
-  return (await q(`${SELECAO}${onde} ORDER BY n.publicada_em DESC, n.id DESC LIMIT $${limite}`, valores)).map(ler);
+  const colunas = filtro.semTexto ? selecao("''") : SELECAO;
+  return (await q(`${colunas}${onde} ORDER BY n.publicada_em DESC, n.id DESC LIMIT $${limite}`, valores)).map(ler);
+}
+
+/** Endereço e data de atualização (UTC) das notícias visíveis, para o sitemap. Não lê o texto. */
+export async function enderecosPublicos(q: Consulta, limite = 5000) {
+  const linhas = await q(
+    `SELECT n.slug, to_char(n.atualizado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS atualizado_em
+     FROM noticias n WHERE ${VISIVEL} ORDER BY n.publicada_em DESC, n.id DESC LIMIT $1`,
+    [limite],
+  );
+  return linhas.map((l) => ({ slug: String(l.slug), atualizadoEm: String(l.atualizado_em) }));
 }
 
 export async function porSlug(q: Consulta, slug: string, rascunhos: boolean) {

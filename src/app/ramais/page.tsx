@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcoesEditor } from "@/components/AcoesEditor";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
+import { instituicao } from "@/lib/instituicao";
 import { usuarioAtual } from "@/lib/sessao";
-import { listar, TRONCO } from "@/modules/ramais/servico";
+import { listar } from "@/modules/ramais/servico";
+// Ramais e tutoriais são editados pelo mesmo papel (administrador ou editor TIC).
+import { podeEditar } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +30,7 @@ export default async function Ramais({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <Titulo titulo="Ramais" texto={`Telefone geral da DRE: ${TRONCO}`} icone="telefone" />
+      <Titulo titulo="Ramais" texto={`Telefone geral da DRE: ${instituicao.telefone}`} icone="telefone" />
       <div className="faixa secao ramais">
         <form action="/ramais" className="busca" role="search">
           <label htmlFor="q" className="oculto">Buscar setor ou ramal</label>
@@ -36,9 +40,7 @@ export default async function Ramais({ searchParams }: { searchParams: Promise<{
             <button type="submit">Buscar</button>
           </div>
         </form>
-        {(usuario?.administrador || usuario?.editorTic) && (
-          <p className="acoes-editor"><Link href="/admin/ramais" className="botao">Gerenciar ramais</Link></p>
-        )}
+        {podeEditar(usuario) && <AcoesEditor gerenciar={{ href: "/admin/ramais", rotulo: "Gerenciar ramais" }} />}
         {lista.length ? (
           <table className="tabela-ramais">
             <thead><tr><th scope="col">Setor</th><th scope="col">Ramal</th></tr></thead>

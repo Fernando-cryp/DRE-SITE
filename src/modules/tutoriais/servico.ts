@@ -1,4 +1,4 @@
-import { ErroDeUso, type Consulta, type Usuario } from "../usuarios/servico.ts";
+import { ErroDeUso, sim, type Consulta, type Usuario } from "../usuarios/servico.ts";
 import { idDoYoutube } from "./video.ts";
 
 export type Tutorial = {
@@ -9,7 +9,6 @@ export type Dados = { titulo: string; assuntoId: number; conteudo: string; publi
 export type Pdf = { arquivo: string; nome: string };
 
 export const podeEditar = (u: Usuario | null) => Boolean(u && (u.administrador || u.editorTic));
-const sim = (v: unknown) => v === true || v === "t";
 
 const SELECAO = `SELECT t.id, t.slug, t.titulo, t.assunto_id, a.nome AS assunto, t.conteudo, t.pdf_arquivo, t.pdf_nome, t.publicado, t.video_id
   FROM tutoriais t JOIN assuntos a ON a.id = t.assunto_id`;
@@ -26,8 +25,10 @@ export function criarSlug(titulo: string) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || "tutorial";
 }
 
-export async function listarAssuntos(q: Consulta) {
-  const linhas = await q("SELECT id, nome FROM assuntos ORDER BY nome");
+/** Com comPublicados, só os assuntos que têm tutorial publicado (para não levar o público a uma lista vazia). */
+export async function listarAssuntos(q: Consulta, opcoes: { comPublicados?: boolean } = {}) {
+  const onde = opcoes.comPublicados ? " WHERE EXISTS (SELECT 1 FROM tutoriais t WHERE t.assunto_id = a.id AND t.publicado)" : "";
+  const linhas = await q(`SELECT a.id, a.nome FROM assuntos a${onde} ORDER BY a.nome`);
   return linhas.map((l) => ({ id: Number(l.id), nome: String(l.nome) }));
 }
 
@@ -58,6 +59,21 @@ export async function listar(q: Consulta, filtro: { busca?: string; assuntoId?: 
   }
   const onde = condicoes.length ? ` WHERE ${condicoes.join(" AND ")}` : "";
   return (await q(`${SELECAO}${onde} ORDER BY a.nome, t.titulo`, valores)).map(ler);
+}
+
+/** Quantos tutoriais estão publicados e quantos são rascunho, sem ler os textos. */
+export async function contagem(q: Consulta) {
+  const [l] = await q("SELECT count(*) FILTER (WHERE publicado) AS publicados, count(*) FILTER (WHERE NOT publicado) AS rascunhos FROM tutoriais");
+  return { publicados: Number(l?.publicados ?? 0), rascunhos: Number(l?.rascunhos ?? 0) };
+}
+
+/** Endereço e data de atualização (UTC) dos tutoriais publicados, para o sitemap. Não lê o texto. */
+export async function enderecosPublicos(q: Consulta) {
+  const linhas = await q(
+    `SELECT slug, to_char(atualizado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS atualizado_em
+     FROM tutoriais WHERE publicado ORDER BY slug`,
+  );
+  return linhas.map((l) => ({ slug: String(l.slug), atualizadoEm: String(l.atualizado_em) }));
 }
 
 export async function porSlug(q: Consulta, slug: string, rascunhos: boolean) {

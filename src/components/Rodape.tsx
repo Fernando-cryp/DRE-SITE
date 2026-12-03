@@ -35,13 +35,13 @@ export function Rodape({ logado, gestao }: { logado: boolean; gestao: boolean })
           <p>Telefone geral</p>
           <p className="rodape-tel">{i.telefone}</p>
           {atendimento && (
-            <address className="rodape-links" style={{ fontStyle: "normal", marginTop: ".75rem" }}>
+            <address className="rodape-links rodape-mais">
               {i.endereco && <span>{i.endereco}</span>}
               {i.horario && <span>{i.horario}</span>}
               {i.email && <a href={`mailto:${i.email}`}>{i.email}</a>}
             </address>
           )}
-          <p style={{ marginTop: ".75rem" }}><Link href="/ramais">Ramais dos setores</Link></p>
+          <p className="rodape-mais"><Link href="/ramais">Ramais dos setores</Link></p>
         </div>
 
         <nav aria-label="Acesso">

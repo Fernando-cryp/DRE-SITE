@@ -9,7 +9,7 @@ export function Mensagem({ estado }: { estado: Retorno }) {
   return (
     <div role="status">
       {estado.erro && <p className="aviso aviso-erro">{estado.erro}</p>}
-      {estado.sucesso && <p className="aviso aviso-ok">{estado.sucesso}</p>}
+      {estado.ok && <p className="aviso aviso-ok">{estado.ok}</p>}
     </div>
   );
 }

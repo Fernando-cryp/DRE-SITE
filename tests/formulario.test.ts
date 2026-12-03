@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { falhaDeAcao, lerId, lerIdOpcional } from "../src/lib/formulario.ts";
+import { falhaDeAcao, lerId, lerDecisao, lerIdOpcional } from "../src/lib/formulario.ts";
 import { ErroDeUso } from "../src/modules/usuarios/servico.ts";
 
 test("aceita somente ids inteiros positivos dentro do limite do banco", () => {
@@ -27,4 +27,10 @@ test("erros técnicos não chegam à tela", () => {
   } finally {
     console.error = original;
   }
+});
+
+test("lerDecisao aceita só aprovar ou recusar", () => {
+  assert.equal(lerDecisao("aprovar"), true);
+  assert.equal(lerDecisao("recusar"), false);
+  for (const valor of [null, "", "APROVAR", "excluir"]) assert.throws(() => lerDecisao(valor), ErroDeUso);
 });

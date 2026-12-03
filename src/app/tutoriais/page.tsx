@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcoesEditor } from "@/components/AcoesEditor";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
+import { combinaBusca } from "@/lib/texto";
 import { usuarioAtual } from "@/lib/sessao";
 import { listar, listarAssuntos, podeEditar } from "@/modules/tutoriais/servico";
 
@@ -21,11 +23,14 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function Tutoriais({ searchParams }: { searchParams: Promise<{ q?: string; assunto?: string }> }) {
   const parametros = await searchParams;
-  const busca = String(parametros.q ?? "").slice(0, 100);
+  const busca = String(parametros.q ?? "").trim().slice(0, 100);
   const assuntos = await listarAssuntos(consulta);
   const assunto = assuntos.find((a) => String(a.id) === parametros.assunto);
   const lista = await listar(consulta, { busca, assuntoId: assunto?.id });
   const editor = podeEditar(await usuarioAtual());
+  // Sem resultado, sugere assuntos cujo nome combina com a busca ("impressora" → "Impressoras").
+  const comPublicados = busca && lista.length === 0 ? await listarAssuntos(consulta, { comPublicados: true }) : [];
+  const sugeridos = comPublicados.filter((a) => a.id !== assunto?.id && combinaBusca(a.nome, busca));
 
   return (
     <>
@@ -36,7 +41,7 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
             <label htmlFor="q" className="oculto">Buscar tutorial</label>
             <div className="busca-campo">
               <Icone nome="lupa" />
-              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Pesquisar" />
+              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Pesquisar" maxLength={100} />
               <button type="submit">Buscar</button>
             </div>
           </form>
@@ -48,7 +53,7 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
           </nav>
         </aside>
         <div>
-          {editor && <p className="acoes-editor"><Link href="/admin/tutoriais/novo" className="botao">Novo tutorial</Link><Link href="/admin/tutoriais">Gerenciar tutoriais</Link></p>}
+          {editor && <AcoesEditor novo={{ href: "/admin/tutoriais/novo", rotulo: "Novo tutorial" }} gerenciar={{ href: "/admin/tutoriais", rotulo: "Gerenciar tutoriais" }} />}
           {assuntos.filter((a) => lista.some((t) => t.assuntoId === a.id)).map((a) => (
             <section key={a.id} className="grupo">
               <h2>{a.nome}</h2>
@@ -70,7 +75,20 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
           ))}
           {!lista.length && (
             busca || assunto
-              ? <div className="vazio"><Icone nome="lupa" /><p>Nada encontrado. Tente outra palavra ou <Link href="/tutoriais">veja todos os tutoriais</Link>.</p></div>
+              ? (
+                <div className="vazio">
+                  <Icone nome="lupa" />
+                  <p>Nada encontrado. Tente outra palavra ou <Link href="/tutoriais">veja todos os tutoriais</Link>.</p>
+                  {sugeridos.length > 0 && (
+                    <>
+                      <p>Assuntos relacionados:</p>
+                      <ul className="chips">
+                        {sugeridos.map((a) => <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`} className="chip">{a.nome}</Link></li>)}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )
               : <div className="vazio"><Icone nome="livro" /><p>Nenhum tutorial publicado ainda.</p></div>
           )}
         </div>

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { ErroDeUso, type Consulta, type Usuario } from "../usuarios/servico.ts";
+import { ErroDeUso, sim, type Consulta, type Usuario } from "../usuarios/servico.ts";
 import { dataValida, horaValida } from "./calendario.ts";
 
 export type Status = "pendente" | "confirmado" | "recusado" | "cancelado";
@@ -10,7 +10,6 @@ export type Reserva = {
 export type Pedido = { data: string; inicio: string; fim: string; projetor: boolean; microfone: boolean; computador: boolean };
 
 const AGORA_SP = "(now() AT TIME ZONE 'America/Sao_Paulo')";
-const sim = (v: unknown) => v === true || v === "t";
 const limpar = (t: string) => t.trim().replace(/\s+/g, " ");
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 

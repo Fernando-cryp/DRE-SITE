@@ -12,6 +12,12 @@ export function lerId(valor: FormDataEntryValue | null | undefined): number {
   return id;
 }
 
+/** Lê a decisão de um pedido: true para "aprovar", false para "recusar"; outro valor vira mensagem de erro. */
+export function lerDecisao(valor: FormDataEntryValue | null | undefined): boolean {
+  if (valor !== "aprovar" && valor !== "recusar") throw new ErroDeUso("Escolha aprovar ou recusar.");
+  return valor === "aprovar";
+}
+
 /** Id opcional: ausente ou vazio indica um registro novo. */
 export const lerIdOpcional = (valor: FormDataEntryValue | null) => (valor === null || valor === "" ? undefined : lerId(valor));
 

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Categorias } from "@/components/FormulariosNoticia";
 import { TituloGestao } from "@/components/Gestao";
@@ -8,7 +9,7 @@ import { exigirEditorNoticias } from "@/lib/sessao";
 import { listar, listarCategorias, situacao, type Situacao } from "@/modules/noticias/servico";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Notícias" };
+export const metadata: Metadata = { title: "Notícias" };
 
 const selo: Record<Situacao, { classe: string; texto: string }> = {
   publicada: { classe: "selo selo-verde", texto: "Publicada" },
@@ -19,7 +20,7 @@ const selo: Record<Situacao, { classe: string; texto: string }> = {
 export default async function GerenciarNoticias({ searchParams }: { searchParams: Promise<{ salvo?: string; excluida?: string; situacao?: string }> }) {
   await exigirEditorNoticias();
   const p = await searchParams;
-  const [todas, categorias] = await Promise.all([listar(consulta, { rascunhos: true, limite: 500 }), listarCategorias(consulta)]);
+  const [todas, categorias] = await Promise.all([listar(consulta, { rascunhos: true, limite: 500, semTexto: true }), listarCategorias(consulta)]);
   const filtro = (["publicada", "agendada", "rascunho"] as const).find((s) => s === p.situacao);
   const lista = filtro ? todas.filter((n) => situacao(n) === filtro) : todas;
   const contar = (s: Situacao) => todas.filter((n) => situacao(n) === s).length;

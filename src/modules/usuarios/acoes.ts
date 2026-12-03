@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { consulta } from "@/db";
 import { config } from "@/lib/config";
-import { falhaDeAcao, lerId, type RetornoAcao } from "@/lib/formulario";
+import { falhaDeAcao, lerDecisao, lerId, type RetornoAcao } from "@/lib/formulario";
 import { ipDoPedido, permitir } from "@/lib/limite";
 import { encerrarSessao, exigirAdministrador, gravarCookie } from "@/lib/sessao";
 import { alterarAtivo, aprovarCadastro, cadastrar, criarConvite, criarUsuario, definirAdministrador, definirPapeis, definirSenha, entrar, ErroDeUso, recusarCadastro } from "./servico";
@@ -15,11 +15,7 @@ export type Estado = { erro?: string; link?: string; ok?: string };
 const texto = (dados: FormData, campo: string) => String(dados.get(campo) ?? "");
 
 /** Mostra apenas mensagens escritas por nós; erros técnicos vão para o log. */
-function falha(erro: unknown): Estado {
-  if (erro instanceof ErroDeUso) return { erro: erro.message };
-  console.error(erro);
-  return { erro: "Não foi possível concluir. Verifique se o banco de dados está ligado." };
-}
+const falha = (erro: unknown): Estado => falhaDeAcao(erro, "Não foi possível concluir. Verifique se o banco de dados está ligado.");
 
 const linkDeSenha = (token: string) => `${config().url}/definir-senha?token=${token}`;
 
@@ -94,9 +90,7 @@ export async function acaoAprovar(_: RetornoAcao, dados: FormData): Promise<Reto
   await exigirAdministrador();
   try {
     const id = lerId(dados.get("id"));
-    const decisao = dados.get("decisao");
-    if (decisao !== "aprovar" && decisao !== "recusar") throw new ErroDeUso("Escolha aprovar ou recusar.");
-    if (decisao === "aprovar") await aprovarCadastro(consulta, id);
+    if (lerDecisao(dados.get("decisao"))) await aprovarCadastro(consulta, id);
     else await recusarCadastro(consulta, id);
   } catch (erro) {
     return falhaDeAcao(erro);

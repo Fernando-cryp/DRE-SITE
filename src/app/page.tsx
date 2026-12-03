@@ -1,16 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Icone, iconeDoAssunto } from "@/components/Icones";
 import { DestaqueNoticia, ItemNoticia } from "@/components/Noticia";
 import { consulta } from "@/db";
+import { config } from "@/lib/config";
+import { jsonLd } from "@/lib/dados-estruturados";
 import { instituicao } from "@/lib/instituicao";
 import { usuarioAtual } from "@/lib/sessao";
 import { hoje } from "@/modules/auditorio/calendario";
 import { reservasDoMes } from "@/modules/auditorio/servico";
 import { pagina as paginaDeNoticias, podePublicar } from "@/modules/noticias/servico";
-import { listar as listarTutoriais, listarAssuntos } from "@/modules/tutoriais/servico";
+import { contagem as contagemDeTutoriais, listarAssuntos } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: { absolute: `Portal ${instituicao.sigla}` }, alternates: { canonical: "/" } };
+export const metadata: Metadata = { title: { absolute: `Portal ${instituicao.sigla}` }, alternates: { canonical: "/" } };
 
 /** Cada bloco carrega de forma independente: se o banco falhar, a página abre com o que for possível. */
 async function seguro<T>(rotulo: string, promessa: Promise<T>): Promise<T | null> {
@@ -27,15 +30,27 @@ export default async function Inicio() {
   const [noticias, assuntos, tutoriais, reservas, usuario] = await Promise.all([
     seguro("notícias", paginaDeNoticias(consulta, { porPagina: 5 })),
     seguro("assuntos", listarAssuntos(consulta)),
-    seguro("tutoriais", listarTutoriais(consulta)),
+    seguro("tutoriais", contagemDeTutoriais(consulta)),
     seguro("reservas", reservasDoMes(consulta, dia.slice(0, 7))),
     usuarioAtual(),
   ]);
   const [principal, ...ultimas] = noticias?.itens ?? [];
   const reservasHoje = reservas?.filter((r) => r.data === dia).length;
+  // Somente dados oficiais já cadastrados em src/lib/instituicao.ts; campos vazios ficam de fora.
+  const orgao = {
+    "@type": "GovernmentOrganization",
+    name: instituicao.nome,
+    alternateName: instituicao.sigla,
+    url: `${config().url}/`,
+    telephone: instituicao.telefone,
+    ...(instituicao.email && { email: instituicao.email }),
+    ...(instituicao.endereco && { address: instituicao.endereco }),
+    parentOrganization: { "@type": "GovernmentOrganization", name: instituicao.vinculo },
+  };
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(orgao) }} />
       <section className="abertura">
         <div className="faixa abertura-linha">
           <div>
@@ -101,8 +116,8 @@ export default async function Inicio() {
               <span className="servico-icone"><Icone nome="livro" /></span>
               <h3>Tutoriais</h3>
               <p>Passo a passo, vídeos e manuais em PDF para resolver problemas de TIC.</p>
-              {tutoriais && tutoriais.length > 0 && (
-                <p className="servico-extra selo selo-azul">{tutoriais.length} {tutoriais.length === 1 ? "tutorial publicado" : "tutoriais publicados"}</p>
+              {tutoriais && tutoriais.publicados > 0 && (
+                <p className="servico-extra selo selo-azul">{tutoriais.publicados} {tutoriais.publicados === 1 ? "tutorial publicado" : "tutoriais publicados"}</p>
               )}
               <Link href="/tutoriais" className="link-seta">Ver tutoriais<Icone nome="seta" /></Link>
             </li>

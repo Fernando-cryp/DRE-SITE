@@ -2,16 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { consulta } from "@/db";
+import { falhaDeAcao, lerDecisao, lerId, type RetornoAcao } from "@/lib/formulario";
 import { exigirAdministrador, exigirUsuario } from "@/lib/sessao";
-import { ErroDeUso } from "@/modules/usuarios/servico";
 import { cancelarComoAdministrador, cancelarPedido, decidir, solicitar } from "./servico";
 
-export type Retorno = { erro?: string; sucesso?: string };
+export type Retorno = RetornoAcao;
 
-function falha(erro: unknown): Retorno {
-  if (erro instanceof ErroDeUso) return { erro: erro.message };
-  console.error(erro);
-  return { erro: "Não foi possível concluir. Tente novamente." };
+/** A agenda pública e a tela de reservas da gestão mostram os mesmos dados. */
+function atualizarTelas() {
+  revalidatePath("/auditorio");
+  revalidatePath("/admin/reservas");
 }
 
 export async function acaoSolicitar(_: Retorno, dados: FormData): Promise<Retorno> {
@@ -24,46 +24,42 @@ export async function acaoSolicitar(_: Retorno, dados: FormData): Promise<Retorn
       microfone: dados.get("microfone") === "on",
       computador: dados.get("computador") === "on",
     });
-    revalidatePath("/auditorio");
-    revalidatePath("/admin/reservas");
-    return { sucesso: "Pedido enviado. Um administrador vai analisar; acompanhe em Meus pedidos." };
   } catch (erro) {
-    return falha(erro);
+    return falhaDeAcao(erro);
   }
+  atualizarTelas();
+  return { ok: "Pedido enviado. Um administrador vai analisar; acompanhe em Meus pedidos." };
 }
 
 export async function acaoCancelarPedido(_: Retorno, dados: FormData): Promise<Retorno> {
   const usuario = await exigirUsuario();
   try {
-    await cancelarPedido(consulta, usuario, Number(dados.get("id")));
-    revalidatePath("/auditorio");
-    revalidatePath("/admin/reservas");
-    return { sucesso: "Pedido cancelado." };
+    await cancelarPedido(consulta, usuario, lerId(dados.get("id")));
   } catch (erro) {
-    return falha(erro);
+    return falhaDeAcao(erro);
   }
+  atualizarTelas();
+  return { ok: "Pedido cancelado." };
 }
 
 export async function acaoDecidir(_: Retorno, dados: FormData): Promise<Retorno> {
   const admin = await exigirAdministrador();
   try {
-    await decidir(consulta, admin.id, Number(dados.get("id")), dados.get("decisao") === "aprovar");
-    revalidatePath("/admin/reservas");
-    revalidatePath("/auditorio");
-    return {};
+    await decidir(consulta, admin.id, lerId(dados.get("id")), lerDecisao(dados.get("decisao")));
   } catch (erro) {
-    return falha(erro);
+    return falhaDeAcao(erro);
   }
+  atualizarTelas();
+  return {};
 }
 
 export async function acaoCancelarReserva(_: Retorno, dados: FormData): Promise<Retorno> {
   const admin = await exigirAdministrador();
   try {
-    await cancelarComoAdministrador(consulta, admin.id, Number(dados.get("id")));
-    revalidatePath("/admin/reservas");
-    revalidatePath("/auditorio");
-    return {};
+    await cancelarComoAdministrador(consulta, admin.id, lerId(dados.get("id")));
   } catch (erro) {
-    return falha(erro);
+    return falhaDeAcao(erro);
   }
+  atualizarTelas();
+  return {};
 }

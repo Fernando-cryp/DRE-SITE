@@ -39,7 +39,8 @@ export async function criarUsuario(
   return Number(linha.id);
 }
 
-const sim = (v: unknown) => v === true || v === "t";
+/** Booleano vindo do PostgreSQL (true ou "t", conforme o driver). Usado por todos os módulos. */
+export const sim = (v: unknown) => v === true || v === "t";
 
 /** Cadastro feito pela própria pessoa. A conta fica inativa até um administrador aprovar. */
 export async function cadastrar(
@@ -148,9 +149,7 @@ export async function usuarioDaSessao(q: Consulta, token: string): Promise<Usuar
   if (!u) return null;
   return {
     id: Number(u.id), nome: u.nome, email: u.email, setor: u.setor,
-    administrador: u.administrador === true || u.administrador === "t",
-    editorTic: u.editor_tic === true || u.editor_tic === "t",
-    editorNoticias: u.editor_noticias === true || u.editor_noticias === "t",
+    administrador: sim(u.administrador), editorTic: sim(u.editor_tic), editorNoticias: sim(u.editor_noticias),
   };
 }
 
@@ -166,16 +165,8 @@ export async function alterarAtivo(q: Consulta, usuarioId: number, ativo: boolea
   }
 }
 
-export async function definirEditorTic(q: Consulta, usuarioId: number, editor: boolean) {
-  await q("UPDATE usuarios SET editor_tic = $2 WHERE id = $1", [usuarioId, editor]);
-}
-
 export async function definirAdministrador(q: Consulta, usuarioId: number, administrador: boolean) {
   await q("UPDATE usuarios SET administrador = $2 WHERE id = $1", [usuarioId, administrador]);
-}
-
-export async function definirEditorNoticias(q: Consulta, usuarioId: number, editor: boolean) {
-  await q("UPDATE usuarios SET editor_noticias = $2 WHERE id = $1", [usuarioId, editor]);
 }
 
 /** Papéis de editor de um usuário já aprovado. Não altera o acesso de administrador. */

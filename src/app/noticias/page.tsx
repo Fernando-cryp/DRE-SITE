@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AcoesEditor } from "@/components/AcoesEditor";
 import { Icone } from "@/components/Icones";
 import { CartaoNoticia, DestaqueNoticia } from "@/components/Noticia";
 import { Paginacao } from "@/components/Paginacao";
@@ -53,10 +54,7 @@ export default async function Noticias({ searchParams }: { searchParams: Promise
       <Titulo titulo="Notícias" texto="Comunicados, informes e novidades da DRE Pirituba/Jaraguá." icone="jornal" />
       <div className="faixa secao">
         {editor && (
-          <p className="acoes-editor">
-            <Link href="/admin/noticias/novo" className="botao"><Icone nome="mais" />Nova notícia</Link>
-            <Link href="/admin/noticias" className="botao botao-claro">Gerenciar notícias</Link>
-          </p>
+          <AcoesEditor novo={{ href: "/admin/noticias/novo", rotulo: "Nova notícia" }} gerenciar={{ href: "/admin/noticias", rotulo: "Gerenciar notícias" }} />
         )}
 
         <div className="ferramentas">

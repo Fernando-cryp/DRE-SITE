@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Icone, iconeDoAssunto } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
@@ -6,7 +7,11 @@ import { instituicao } from "@/lib/instituicao";
 import { listarAssuntos } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Suporte", description: "Como pedir ajuda à equipe de TIC da DRE Pirituba/Jaraguá." };
+export const metadata: Metadata = {
+  title: "Suporte",
+  description: "Como pedir ajuda à equipe de TIC da DRE Pirituba/Jaraguá.",
+  alternates: { canonical: "/suporte" },
+};
 
 export default async function Suporte() {
   const assuntos = await listarAssuntos(consulta);
@@ -45,7 +50,7 @@ export default async function Suporte() {
             ) : (
               <p>Ligue para a equipe de TIC pelo ramal do setor.</p>
             )}
-            <p className="acoes-editor" style={{ marginTop: "1rem", marginBottom: 0 }}>
+            <p className="acoes-editor contato-acoes">
               <Link href="/ramais?q=TIC" className="botao"><Icone nome="telefone" />Ramais da TIC</Link>
             </p>
           </section>

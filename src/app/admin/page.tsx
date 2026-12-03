@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { TituloGestao } from "@/components/Gestao";
 import { Icone, type NomeIcone } from "@/components/Icones";
@@ -6,11 +7,11 @@ import { exigirGestao } from "@/lib/sessao";
 import { confirmadasFuturas, pedidosPendentes } from "@/modules/auditorio/servico";
 import { contagem as contagemNoticias } from "@/modules/noticias/servico";
 import { listar as listarRamais } from "@/modules/ramais/servico";
-import { listar as listarTutoriais } from "@/modules/tutoriais/servico";
+import { contagem as contagemDeTutoriais } from "@/modules/tutoriais/servico";
 import { cadastrosPendentes, listarContas } from "@/modules/usuarios/servico";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Visão geral" };
+export const metadata: Metadata = { title: "Visão geral" };
 
 type Numero = { rotulo: string; valor: number; tom?: "alerta" | "ok" };
 type Area = { titulo: string; icone: NomeIcone; href: string; numeros: Numero[]; acao?: { href: string; rotulo: string } };
@@ -21,7 +22,7 @@ export default async function Painel() {
   const tic = u.administrador || u.editorTic;
   const [n, tutoriais, ramais, pedidos, confirmadas, cadastros, contas] = await Promise.all([
     noticias ? contagemNoticias(consulta) : null,
-    tic ? listarTutoriais(consulta, { rascunhos: true }) : null,
+    tic ? contagemDeTutoriais(consulta) : null,
     tic ? listarRamais(consulta) : null,
     u.administrador ? pedidosPendentes(consulta) : null,
     u.administrador ? confirmadasFuturas(consulta) : null,
@@ -34,13 +35,10 @@ export default async function Painel() {
     titulo: "Notícias", icone: "jornal", href: "/admin/noticias", acao: { href: "/admin/noticias/novo", rotulo: "Nova notícia" },
     numeros: [{ rotulo: "publicadas", valor: n.publicadas, tom: "ok" }, { rotulo: "agendadas", valor: n.agendadas }, { rotulo: "rascunhos", valor: n.rascunhos }],
   });
-  if (tutoriais) {
-    const publicados = tutoriais.filter((t) => t.publicado).length;
-    areas.push({
-      titulo: "Tutoriais", icone: "livro", href: "/admin/tutoriais", acao: { href: "/admin/tutoriais/novo", rotulo: "Novo tutorial" },
-      numeros: [{ rotulo: "publicados", valor: publicados, tom: "ok" }, { rotulo: "rascunhos", valor: tutoriais.length - publicados }],
-    });
-  }
+  if (tutoriais) areas.push({
+    titulo: "Tutoriais", icone: "livro", href: "/admin/tutoriais", acao: { href: "/admin/tutoriais/novo", rotulo: "Novo tutorial" },
+    numeros: [{ rotulo: "publicados", valor: tutoriais.publicados, tom: "ok" }, { rotulo: "rascunhos", valor: tutoriais.rascunhos }],
+  });
   if (ramais) areas.push({ titulo: "Ramais", icone: "telefone", href: "/admin/ramais", numeros: [{ rotulo: "setores cadastrados", valor: ramais.length }] });
   if (pedidos && confirmadas) areas.push({
     titulo: "Auditório", icone: "calendario", href: "/admin/reservas",

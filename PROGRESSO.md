@@ -182,3 +182,25 @@ conferir a gestão com login de administrador (inclui a nova confirmação de "R
 ## Pequenos ajustes opcionais
 
 - ~~Classes `busca-clara` e `gestao-conteudo` sem regra de CSS~~: removidas na Etapa 2 (E3).
+
+## Fase 1 do plano de melhorias — concluída (03/12/2026)
+
+Git iniciado: `main` = versão de referência (`995d23f`); alterações no ramo `fase-1` (ainda sem commit).
+
+| Item | O que mudou |
+|---|---|
+| D1 | `01-base.css`: o estilo de link do texto usa `:where()`, sem disputar com filtros, trilha, assuntos e tabelas. |
+| U1 | `/busca` também procura **assuntos** (só os com tutorial publicado); `/tutoriais` sem resultado sugere assuntos (`src/lib/texto.ts`). |
+| U3 | `AcoesEditor`: mesmos botões de editor em notícias, tutoriais e ramais. |
+| S2 | O proxy não troca mais a CSP própria (`sandbox`) da capa de notícia; HSTS continua valendo para ela. PDF mantém a CSP de página. |
+| S3 | Ações do auditório com `lerId`, `lerDecisao` e `falhaDeAcao`, como as demais. |
+| P1 | Lista de notícias da gestão sem ler o texto; sitemap e contagens sem ler textos/conteúdos. |
+| P2 | `Foto`: verificação do arquivo guardada por 1 minuto; `width`/`height` contra salto de layout. |
+| C1/C2 | `sim` e `lerDecisao` sem cópias; removidas `definirEditorTic`/`definirEditorNoticias` (sem uso); componente `Trilha` único. |
+| SEO | JSON-LD do órgão no início e `NewsArticle` nas notícias publicadas; canônico em `/suporte`; `lastmod` nos tutoriais do sitemap. |
+
+**Resultados**: typecheck OK · `npm test` 32/32 · build OK · 36 páginas comparadas com a versão anterior
+(status, h1, transbordo, console) sem regressão · PDF aberto no Edge e no Chrome · nenhum dado gravado.
+
+**Ainda pendente**: 14 `style` inline nas telas de gestão; conferir a gestão com login de administrador;
+testar o PDF no Firefox.

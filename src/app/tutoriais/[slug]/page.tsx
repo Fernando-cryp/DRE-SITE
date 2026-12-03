@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Icone } from "@/components/Icones";
 import { Texto } from "@/components/Texto";
+import { Trilha } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { usuarioAtual } from "@/lib/sessao";
 import { podeEditar, porSlug } from "@/modules/tutoriais/servico";
@@ -37,13 +38,7 @@ export default async function PaginaTutorial({ params }: Parametros) {
   const pdf = `/tutoriais/${tutorial.slug}/pdf`;
   return (
     <article className="faixa leitura secao">
-      <nav aria-label="Você está em" className="trilha">
-        <ol>
-          <li><Link href="/">Início</Link></li>
-          <li><Link href="/tutoriais">Tutoriais</Link></li>
-          <li><Link href={`/tutoriais?assunto=${tutorial.assuntoId}`}>{tutorial.assunto}</Link></li>
-        </ol>
-      </nav>
+      <Trilha passos={[{ href: "/tutoriais", rotulo: "Tutoriais" }, { href: `/tutoriais?assunto=${tutorial.assuntoId}`, rotulo: tutorial.assunto }]} />
       <h1>{tutorial.titulo}</h1>
       <p className="categoria">{tutorial.assunto}</p>
       {!tutorial.publicado && <p className="aviso">Rascunho: somente editores conseguem ver.</p>}
@@ -67,8 +62,10 @@ export default async function PaginaTutorial({ params }: Parametros) {
           <a href={`${pdf}?baixar=1`} className="botao botao-claro"><Icone nome="baixar" />Baixar PDF</a>
         </p>
       )}
-      {editor && <p><Link href={`/admin/tutoriais/${tutorial.id}`}>Editar este tutorial</Link></p>}
-      <p><Link href="/tutoriais" className="voltar"><Icone nome="seta" />Todos os tutoriais</Link></p>
+      <p className="acoes-editor">
+        {editor && <Link href={`/admin/tutoriais/${tutorial.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
+        <Link href="/tutoriais" className="voltar"><Icone nome="seta" />Todos os tutoriais</Link>
+      </p>
     </article>
   );
 }
