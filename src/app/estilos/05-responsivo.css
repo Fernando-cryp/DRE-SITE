@@ -1,0 +1,82 @@
+/* ==========================================================================
+   Responsividade: notebook (≤ 80rem), tablet (≤ 64rem) e celular (≤ 40rem)
+   ========================================================================== */
+
+@media (max-width: 80rem) {
+  .menu a { padding-inline: .6rem; }
+  .menu a[aria-current="page"]::after { left: .6rem; right: .6rem; }
+}
+
+/* Tablet: o menu vira painel recolhível */
+@media (max-width: 64rem) {
+  .topo-principal { min-height: 4rem; gap: 1rem; }
+  .menu-botao { display: inline-flex; }
+  .menu {
+    display: none; position: absolute; left: 0; right: 0; top: 100%;
+    flex-direction: column; align-items: stretch; gap: .15rem;
+    max-height: calc(100dvh - 6.5rem); overflow-y: auto;
+    padding: .75rem 1rem 1.25rem; background: var(--branco);
+    border-bottom: 1px solid var(--borda); box-shadow: var(--sombra-3);
+  }
+  .menu.aberto { display: flex; animation: descer 200ms var(--saida); }
+  .menu a { padding: .8rem .9rem; font-size: 1.02rem; }
+  .menu a[aria-current="page"] { background: var(--azul-50); }
+  .menu a[aria-current="page"]::after { left: 0; right: auto; top: .55rem; bottom: .55rem; width: 3px; height: auto; border-radius: 0 3px 3px 0; }
+  .menu .menu-busca { margin: 0; border: 0; }
+  .menu-conta { display: grid; gap: .15rem; margin-top: .5rem; padding-top: .75rem; border-top: 1px solid var(--borda); }
+  .menu-conta form { display: grid; }
+  .menu-conta button[type="submit"] { justify-content: flex-start; min-height: 0; border: 0; display: flex; align-items: center; gap: .45rem; padding: .8rem .9rem; border-radius: var(--raio-p); color: var(--vermelho); font-weight: 600; background: none; text-align: left; }
+
+  .menu-conta button[type="submit"]:not(:disabled):hover { background: var(--vermelho-claro); border-color: transparent; }
+
+  .abertura-linha, .destaques { grid-template-columns: minmax(0, 1fr); }
+  .abertura .busca { justify-self: stretch; max-width: none; }
+  .servicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grade-noticias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .colunas, .colunas-agenda, .colunas-iguais { grid-template-columns: minmax(0, 1fr); }
+  .colunas aside { position: static; }
+  .rodape-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rodape-marca { grid-column: 1 / -1; }
+}
+@keyframes descer { from { opacity: 0; transform: translateY(-6px); } }
+
+/* Celular */
+@media (max-width: 40rem) {
+  body { font-size: 1rem; }
+  .topo-orgao { display: none; }
+  .topo-barra-linha { justify-content: flex-end; }
+  .topo-usuario { max-width: 9rem; }
+  .marca-logo { height: 2.1rem; }
+  .marca-texto { padding-left: .65rem; }
+  .marca-texto strong { font-size: .95rem; }
+  .marca-texto small { display: none; }
+  /* O rótulo "Menu/Fechar" sai da tela, mas segue como nome do botão para leitores de tela. */
+  .menu-botao .menu-rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .menu-botao { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: .5rem; }
+
+  /* Áreas de toque de pelo menos 40px, sem mudar o desenho */
+  .topo-conta a, .topo-conta button[type="submit"] { min-height: 2.5rem; }
+  .abertura .busca .chip { min-height: 2.5rem; }
+  .link-seta, .voltar { min-height: 2.5rem; }
+  .rodape-links { gap: 0; }
+  .rodape-grade a { display: inline-block; padding-block: .55rem; }
+  /* Trilha: área de toque maior sem afastar as linhas (a margem negativa compensa o espaçamento) */
+  .trilha a { display: inline-block; padding-block: .6rem; margin-block: -.6rem; }
+
+  .cabecalho-pagina { padding-block: 1.15rem 1.5rem; }
+  .cabecalho-pagina-icone { display: none; }
+  .servicos, .grade-noticias { grid-template-columns: minmax(0, 1fr); }
+  .destaque-corpo { padding: 1.15rem 1.2rem 1.35rem; }
+  .ultima { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .rodape-grade { grid-template-columns: minmax(0, 1fr); padding-block: 2.25rem 1.5rem; }
+  .painel { padding: 1.15rem; }
+  .dupla { grid-template-columns: minmax(0, 1fr); }
+  .linha-ramal { grid-template-columns: minmax(0, 1fr); }
+  .mes-topo h2 { order: -1; width: 100%; }
+  .cal-dia { min-height: 2.9rem; }
+  .tabela-ramais th, .tabela-ramais td { padding: .7rem .8rem; }
+  .tabela-ramais tbody th { width: 55%; }
+  .paginacao .pagina-numero:not([aria-current]) { display: none; }
+  .artigo-rodape { flex-direction: column; align-items: flex-start; }
+  .texto-corrido { font-size: 1.05rem; }
+}

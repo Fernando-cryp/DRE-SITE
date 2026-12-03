@@ -1,0 +1,184 @@
+# Progresso da reformulação — Portal DRE Pirituba/Jaraguá
+
+Atualizado em 03/12/2026.
+
+## Decisões (não mudar sem nova aprovação)
+
+- Notícias reativadas (o redirect em `next.config.ts` foi removido).
+- Nome mantido: **DRE Pirituba/Jaraguá**.
+- **Sem coluna de destaque** no PostgreSQL: o destaque da página inicial é a notícia mais recente
+  (`ORDER BY publicada_em DESC, id DESC`). Nenhuma migração nova foi criada (a última é `0009_cadastro.sql`).
+- **Nenhum dado institucional inventado.** Campos sem dado oficial ficam vazios em `src/lib/instituicao.ts`
+  e não aparecem nas páginas.
+- Nada de alterações destrutivas: dados e funcionalidades existentes preservados.
+
+## Etapas
+
+| Etapa | Situação |
+|---|---|
+| 1. Diagnóstico | Concluída (02/12) |
+| 2. Plano visual | Concluída e aprovada (02/12) |
+| 3. Implementação | Concluída (02/12) |
+| 4. Testes | Concluída (03/12): typecheck, 20/20 testes e build de produção OK |
+| 5. Relatório final | Concluído (03/12): este arquivo |
+
+## O que foi feito na etapa 3
+
+**Notícias**
+- Rotas `/noticias`, `/noticias/[slug]` e `/noticias/[slug]/capa` ativas; capas otimizadas por `next/image` (AVIF/WebP).
+- Página inicial: destaque (mais recente) + 4 últimas; aviso para quem pode publicar quando não há notícias.
+- Componentes `Noticia`, `Paginacao`, `Compartilhar`; notícias relacionadas por categoria.
+
+**Design e responsividade**
+- CSS reorganizado em `src/app/estilos/01-base` … `06-gestao`, importados por `layout.tsx`.
+- Novo cabeçalho, rodapé, títulos, ícones (`Icones.tsx`) e estados de carregamento (`Carregando.tsx` + `loading.tsx`
+  em busca, auditório, ramais e suporte).
+- Páginas de erro (`error.tsx`, `not-found.tsx`), busca e suporte refeitas.
+- Área de gestão (`/admin`) com menu lateral, painel com números e formulários padronizados.
+
+**Segurança**
+- `src/proxy.ts`: CSP com nonce, HSTS quando há HTTPS, limite de 1 MB para envios fora da gestão,
+  redirecionamento para `/entrar` sem cookie de sessão.
+- Limite de tentativas por IP (`src/lib/limite.ts`) nas ações de login/cadastro, além do limite por e-mail no banco.
+- Cálculo de senha (scrypt) com no máximo 2 execuções simultâneas (`usuarios/senha.ts`).
+- Validação de ids, uploads (somente imagens/PDF verdadeiros e nomes gerados pelo sistema) e mensagens de erro
+  técnicas que não chegam à tela (`lib/formulario.ts`, `lib/uploads.ts`).
+- Cabeçalhos `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; `poweredByHeader` desligado.
+
+**SEO**
+- `metadataBase`, Open Graph no layout e nas notícias, URLs canônicas.
+- `sitemap.xml` dinâmico (páginas fixas + notícias e tutoriais publicados) e `robots.txt` bloqueando
+  gestão, login, cadastro, busca e API.
+
+## Verificação (03/12/2026)
+
+- `npm run typecheck` — OK
+- `npm test` — 20 testes, 20 aprovados
+- `npm run build` — OK (Next.js 16.4.6)
+
+## Pendências (dependem da DRE ou do usuário)
+
+1. **Dados oficiais** em `src/lib/instituicao.ts`: endereço, horário de atendimento, e-mail geral,
+   e-mail/horário/link de chamados do suporte de TIC e redes sociais. Hoje só o telefone geral (tronco) está preenchido.
+2. **Teste visual no navegador** com o banco real (`npm run dev`), em celular e computador.
+3. **Conferir `APP_URL` no `.env` de produção**: sitemap, robots, Open Graph e HSTS dependem dela (https://).
+4. **Publicar as primeiras notícias** pela gestão, se ainda não houver nenhuma.
+
+## Revisão visual (iniciada em 03/12/2026)
+
+Servidor: `npm run dev` em http://localhost:3000 (banco conectado: `/api/saude` → ok).
+
+**Verificação automática feita antes da revisão manual**
+- 14 páginas públicas respondem 200; página inexistente e notícia inexistente → 404; `/admin` sem login → `/entrar` (307).
+- 55 links internos das páginas principais: nenhum quebrado.
+- Todas as páginas com um único `h1`, título e descrição; nenhuma imagem sem `alt`; nenhum `id` duplicado.
+- Log do servidor sem erros nem avisos.
+- `next dev` criou `AGENTS.md` na raiz (arquivo de instruções do Next.js, inofensivo; mantido).
+
+**Problemas e observações encontrados**
+
+| # | Onde | Observação | Situação |
+|---|---|---|---|
+| 1 | Notícias / início | Não há nenhuma notícia publicada: o destaque, a lista e a página de notícia não podem ser revisados visualmente. A página inicial esconde a seção para visitantes. | Aguardando: publicar uma notícia (real ou rascunho de teste) pela gestão |
+| 2 | Tutoriais | Títulos cadastrados todo em maiúsculas ("COMO ABRIR TICKET", "EOL MANUAL ACESSO"). É conteúdo do banco, não do código. | Para decidir: corrigir pela gestão ou manter |
+| 3 | Tutoriais | Endereço `como-consultar-chamados-no-fresh-2` sugere que já existiu outro tutorial com o mesmo título. | Conferir na gestão se há duplicado |
+
+**Revisão manual (usuário)**: início e identidade visual · menu e navegação · notícias e conteúdo ·
+área administrativa · computador e celular · botões, links e erros visuais. Registrar aqui o que for encontrado.
+
+## Auditoria completa (03/12/2026)
+
+Método: leitura de todo o código (src, scripts, migrações, deploy) + navegador real (Playwright + Edge)
+em computador 1440px, tablet 820px e celular 390px, 13 páginas cada, com axe-core (acessibilidade),
+console, transbordo horizontal, alvos de toque, teclado, login inválido e cabeçalhos HTTP. `npm audit`: 0 vulnerabilidades.
+Plugins do Claude Code (Playwright etc.) não estavam instalados; o Playwright foi usado direto, fora do projeto.
+
+**O que está bom (manter):** senhas com scrypt; tokens de sessão e de convite guardados como hash; link de senha de uso
+único; limite por e-mail e por IP; resposta de login não revela cadastros; permissões conferidas em cada ação do servidor;
+SQL 100% parametrizado; uploads validados pelo conteúdo e servidos fora de `public/`; CSP com nonce; reservas sobrepostas
+impedidas pelo próprio banco; migrações em transação; exclusões com confirmação em duas etapas; sem transbordo em nenhuma
+tela; menu do celular abre/fecha (Esc também); foco do teclado visível.
+
+**Problemas encontrados**
+
+| # | Gravidade | Área | Problema | Correção proposta |
+|---|---|---|---|---|
+| A1 | Alta | Banco | `src/db/index.ts`: o pool do PostgreSQL não trata o evento `error`. Se o banco reiniciar ou derrubar uma conexão ociosa, o processo Node cai e o portal sai do ar. | Registrar `pool.on("error")` com log |
+| A2 | Alta (produção) | Configuração | `.env` só tem `DATABASE_URL`. Sem `APP_URL`, os links de senha apontam para `http://localhost:3000`, o cookie fica sem `Secure`, sem HSTS, e o sitemap/Open Graph usam localhost. | Usuário define `APP_URL=https://<endereço real>` no `.env` do servidor |
+| B1 | Crítica (a11y) | Menu no celular | O botão do menu fica sem nome para leitores de tela: `.menu-botao span { display: none }` esconde também o texto oculto. | Nome acessível no botão |
+| B2 | Séria (a11y) | Cores | `--texto-fraco` (#6a7a8f) tem contraste 4,38:1 (mínimo 4,5:1): dias da semana, dicas de campo. | Escurecer levemente o tom |
+| B3 | Séria (a11y) | Logo | O link da marca tem `aria-label` diferente do texto visível (WCAG 2.5.3), em todas as páginas. | Remover o `aria-label`; o texto visível já basta |
+| B4 | Séria (a11y) | Calendário | Dia com reservas: rótulo não contém o texto visível ("3 1"). | Texto oculto em vez de `aria-label` |
+| B5 | Moderada (a11y) | Início | Duas áreas de busca sem nome distinto. | `aria-label` em cada uma |
+| B6 | Moderada (a11y/UX) | Celular | Alvos de toque pequenos: links do rodapé (17px de altura), "Entrar" no topo (26px), botão do menu (38px), chips (34px). | Aumentar a área de toque no celular, sem mudar o visual |
+| C1 | Média | SEO | Auditório: "Próximo mês" gera links infinitos (`?mes=`), indexáveis. | `noindex` nas variações com `?mes`/`?dia`; canônico em `/auditorio` |
+| C2 | Baixa | SEO | Auditório, Ramais e Tutoriais sem descrição própria; página de tutorial sem canônico e sem trilha "Início / Tutoriais". | Descrições funcionais (sem dados institucionais) e canônico |
+| E1 | Baixa | Código | Iframe do YouTube com `allowFullScreen` redundante (aviso no console). | Remover o atributo |
+| E2 | Baixa | Gestão | "Recusar cadastro" apaga o pedido com um clique, sem a confirmação usada nas outras exclusões. | Confirmação em duas etapas |
+| E3 | Baixa | CSS | Classes sem regra: `busca-clara`, `gestao-conteudo`. | Remover |
+
+**Dependem da DRE/usuário (não serão inventados)**
+- D1. Nenhuma notícia publicada: destaque, lista e página de notícia não puderam ser vistos com conteúdo.
+- D2. Dados oficiais vazios em `src/lib/instituicao.ts` (endereço, horário, e-mails, chamados, redes).
+- D3. Ramal **6878** aparece em "Compras e Aquisições" e em "Recursos Humanos" (lista de ramais): confirmar.
+- D4. Sem foto do auditório: a página aceita `public/fotos/auditorio.jpg` (opcional).
+- D5. Títulos de tutoriais em maiúsculas e possível duplicado (`...-fresh-2`): ajustar pela gestão.
+
+Nenhuma correção proposta altera o banco de dados.
+
+## Etapa 1 de correções — concluída (03/12/2026)
+
+Autorizada pelo usuário: A1, B1–B6, E1, E2. Nenhuma alteração no banco, em dados institucionais ou em proteções de segurança.
+
+| Item | Arquivo | O que mudou |
+|---|---|---|
+| A1 | `src/db/index.ts` | `pool.on("error")` registra a perda de conexão no log; o pool abre outra conexão no próximo pedido, sem derrubar o processo. |
+| B1 | `src/components/Cabecalho.tsx`, `05-responsivo.css` | No celular, o rótulo "Menu/Fechar" sai da tela, mas segue como nome do botão ("Menu de navegação" / "Fechar o menu"). Botão com 44×44px. |
+| B2 | `01-base.css` | `--texto-fraco` de #6a7a8f para #5d6d82: contraste de 4,66 a 5,28:1 (antes 3,86 a 4,38) em todos os fundos. |
+| B3 | `src/components/Cabecalho.tsx` | Logo sem `aria-label`; nome lido: "DRE Pirituba/Jaraguá Diretoria Regional de Educação (página inicial)". |
+| B4 | `src/app/auditorio/page.tsx` | Dias do calendário com texto oculto em vez de `aria-label` (ex.: "3 de dezembro, hoje, sem reservas"; "10 de dezembro, 1 reserva"). |
+| B5 | `src/app/page.tsx` | Buscas da página inicial nomeadas "Buscar no portal" e "Buscar ramal". |
+| B6 | `05-responsivo.css` | Só no celular: "Entrar" do topo, chips, links com seta, "voltar", links do rodapé e trilha com área de toque ≥ 40px. Visual do computador inalterado. |
+| E1 | `src/app/tutoriais/[slug]/page.tsx` | Removido `allowFullScreen` (redundante); a tela cheia continua permitida pelo atributo `allow`. |
+| E2 | `src/app/admin/usuarios/page.tsx` | "Recusar" cadastro agora abre uma confirmação ("Confirmar recusa"), como as demais exclusões. |
+
+**Resultados**
+- `npm run typecheck` OK · `npm test` 20/20 · `npm run build` OK.
+- Playwright (Edge), 13 páginas × 3 telas: **0 violações de acessibilidade** (antes: 1 crítica, 3 sérias, 1 moderada),
+  0 transbordo horizontal, 0 erros de console (exceto o 404 esperado da página inexistente).
+- 15 testes de funcionamento, todos OK: logo; menu do celular (abre, fecha, navega); menu do computador; calendário
+  (mês seguinte, escolha do dia, nomes); pedido do auditório exige login; login com senha errada; cadastro com e-mail
+  fora do domínio; link de senha inválido; busca geral; busca de ramal; `/admin`, `/admin/usuarios`,
+  `/admin/noticias/novo` e `/admin/reservas` redirecionam para `/entrar` sem login; vídeo sem aviso no console.
+  Nenhum teste gravou dados (os formulários foram recusados antes de gravar).
+- Observação: a reserva de 03/12 (13:30–16:00) aparece como **cancelada às 12:36** de hoje, feita pelo portal
+  (consulta somente leitura). Os testes automáticos não entram com login, então não foram a causa.
+
+**Não verificado no navegador (exige login de administrador)**: a nova confirmação de "Recusar" em
+Gestão → Usuários e as demais telas da gestão. Build e typecheck passam; conferir manualmente com a sua conta.
+
+## Etapa 2 de correções — concluída (03/12/2026)
+
+Autorizada pelo usuário: C1, C2, E3. Nenhuma alteração no banco, em dados institucionais ou em segurança.
+
+| Item | Arquivo | O que mudou |
+|---|---|---|
+| C1 | `src/app/auditorio/page.tsx` | Endereços com `?mes=` ou `?dia=` recebem `noindex, nofollow` e canônico `/auditorio`: o "Próximo mês" infinito não é mais rastreado. A navegação do calendário continua igual. |
+| C2 | `src/app/auditorio/page.tsx`, `ramais/page.tsx`, `tutoriais/page.tsx` | Descrição própria (só texto funcional, sem dados institucionais) e canônico. Buscas e filtros (`?q=`, `?assunto=`) com `noindex, follow`, como já era em Notícias. |
+| C2 | `src/app/tutoriais/[slug]/page.tsx` | Canônico, Open Graph (`article`) e `noindex` para rascunhos. Trilha "Início / Tutoriais / Assunto" no topo; o link de volta foi para o fim do texto ("Todos os tutoriais"), como em Notícias. O tutorial é lido do banco uma vez por visita (antes, duas). |
+| C2 | `src/app/estilos/04-paginas.css` | A trilha dentro de `.leitura` não herda a numeração das listas do texto. |
+| E3 | `ramais/page.tsx`, `tutoriais/page.tsx`, `admin/layout.tsx` | Removidas as classes sem regra `busca-clara` e `gestao-conteudo`. |
+
+**Resultados**
+- `npm run typecheck` OK · `npm test` 20/20 · `npm run build` OK.
+- Metadados conferidos em 11 endereços: páginas principais indexáveis com descrição e canônico; variações do
+  calendário `noindex, nofollow`; buscas/filtros `noindex, follow`; tutorial inexistente `noindex`.
+- Playwright (Edge), 13 páginas × 3 telas: 0 violações de acessibilidade, 0 transbordo, 0 erros de console.
+- 15 testes de funcionamento: todos OK (mesma lista da Etapa 1). Nenhum dado gravado.
+
+**Ainda pendente**: A2 (`APP_URL` no `.env` do servidor) e D1–D5 dependem do usuário/DRE;
+conferir a gestão com login de administrador (inclui a nova confirmação de "Recusar" cadastro).
+
+## Pequenos ajustes opcionais
+
+- ~~Classes `busca-clara` e `gestao-conteudo` sem regra de CSS~~: removidas na Etapa 2 (E3).

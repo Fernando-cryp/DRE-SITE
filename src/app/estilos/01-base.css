@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Portal DRE Pirituba/Jaraguá: fundamentos visuais
+   Base branca, azul institucional como identidade, neutros para superfícies,
+   verde para situações positivas e amarelo só para detalhes e alertas.
+   ========================================================================== */
+:root {
+  /* Neutros */
+  --branco: #ffffff;
+  --superficie: #f5f7fa;
+  --superficie-2: #edf1f6;
+  --borda: #e1e7ef;
+  --borda-forte: #c9d3df;
+  --texto: #101b2d;
+  --texto-suave: #4a5a70;
+  --texto-fraco: #5d6d82; /* contraste ≥ 4,5:1 sobre branco e sobre as superfícies claras */
+
+  /* Azul institucional */
+  --azul-950: #071d36;
+  --azul-900: #0a2748;
+  --azul-800: #0e3765;
+  --azul: #134a87;
+  --azul-600: #1b5fa6;
+  --azul-200: #c4d8ef;
+  --azul-100: #e6eff9;
+  --azul-50: #f2f7fc;
+
+  /* Estados */
+  --verde: #157347;
+  --verde-claro: #e4f3eb;
+  --amarelo: #f0b429;
+  --amarelo-claro: #fff6dd;
+  --amarelo-texto: #7a5200;
+  --vermelho: #b42318;
+  --vermelho-claro: #fdeceb;
+
+  /* Forma */
+  --raio-p: 6px;
+  --raio: 10px;
+  --raio-g: 16px;
+  --sombra-1: 0 1px 2px rgb(16 27 45 / .05);
+  --sombra-2: 0 1px 2px rgb(16 27 45 / .04), 0 4px 14px rgb(16 27 45 / .06);
+  --sombra-3: 0 2px 6px rgb(16 27 45 / .06), 0 14px 32px rgb(16 27 45 / .11);
+  --largura: 76rem;
+  --saida: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--branco); color: var(--texto);
+  font: 400 1.0625rem/1.6 var(--fonte), "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1 0 auto; }
+main:focus { outline: none; }
+
+h1, h2, h3, h4 { font-family: var(--fonte), "Segoe UI", system-ui, sans-serif; color: var(--texto); line-height: 1.2; text-wrap: balance; letter-spacing: -0.015em; }
+h1 { font-size: clamp(1.85rem, 3.4vw, 2.6rem); font-weight: 750; }
+h2 { font-size: clamp(1.3rem, 2vw, 1.55rem); font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 650; }
+p { text-wrap: pretty; }
+strong { font-weight: 650; }
+
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+main a:not([class]) { color: var(--azul); text-decoration: underline; }
+main a:not([class]):hover { color: var(--azul-800); text-decoration-thickness: 2px; }
+
+::selection { background: var(--azul-200); color: var(--azul-950); }
+:focus-visible { outline: 3px solid var(--azul-600); outline-offset: 2px; border-radius: 4px; }
+input, textarea, select { caret-color: var(--azul); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--azul); width: 1.1rem; height: 1.1rem; }
+
+.faixa { width: min(var(--largura), 100% - 2rem); margin-inline: auto; }
+.secao { padding-block: clamp(2rem, 4vw, 3.25rem); }
+.secao-superficie { background: var(--superficie); border-block: 1px solid var(--borda); }
+.oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pular { position: absolute; left: -999px; top: .5rem; z-index: 50; }
+.pular:focus { left: 1rem; background: var(--branco); color: var(--azul); padding: .6rem 1rem; border-radius: var(--raio-p); box-shadow: var(--sombra-3); font-weight: 650; }
+
+.icone { width: 1.25rem; height: 1.25rem; flex: none; }
+.ajuda { color: var(--texto-suave); font-size: .95rem; }
+.ajuda:not(:first-child) { margin-top: .75rem; }
+.data { color: var(--texto-fraco); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.sobretitulo { color: var(--azul); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

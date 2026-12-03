@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+*.tsbuildinfo
+next-env.d.ts
+uploads/
+.env.*
+!.env.example
+.playwright-mcp/

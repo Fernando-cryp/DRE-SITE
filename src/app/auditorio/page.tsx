@@ -1,0 +1,139 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Icone } from "@/components/Icones";
+import { CancelarPedido, FormularioPedido } from "@/components/FormulariosReserva";
+import { Foto } from "@/components/Foto";
+import { Titulo } from "@/components/Titulo";
+import { consulta } from "@/db";
+import { usuarioAtual } from "@/lib/sessao";
+import { dataValida, diasDoMes, hoje, outroMes, porExtenso } from "@/modules/auditorio/calendario";
+import { meusPedidos, reservasDoMes, type Reserva } from "@/modules/auditorio/servico";
+
+export const dynamic = "force-dynamic";
+
+type Busca = { mes?: string; dia?: string };
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Busca> }): Promise<Metadata> {
+  const { mes, dia } = await searchParams;
+  return {
+    title: "Auditório",
+    description: "Agenda do auditório da DRE Pirituba/Jaraguá: consulte os horários ocupados e peça a reserva da sala.",
+    alternates: { canonical: "/auditorio" },
+    // "Próximo mês" gera endereços sem fim (?mes=...): não indexar nem seguir a partir deles.
+    robots: mes || dia ? { index: false, follow: false } : undefined,
+  };
+}
+
+const semana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const rotulo = { pendente: "Aguardando análise", confirmado: "Confirmado", recusado: "Recusado", cancelado: "Cancelado" } as const;
+
+export default async function Auditorio({ searchParams }: { searchParams: Promise<Busca> }) {
+  const { mes: mesPedido, dia: diaPedido } = await searchParams;
+  const usuario = await usuarioAtual();
+  const atual = hoje();
+  const dia = diaPedido && dataValida(diaPedido) ? diaPedido : undefined;
+  const mes = dia?.slice(0, 7) ?? (mesPedido && dataValida(`${mesPedido}-01`) ? mesPedido : atual.slice(0, 7));
+  const escolhido = dia ?? (mes === atual.slice(0, 7) ? atual : `${mes}-01`);
+
+  const [doMes, pedidos] = await Promise.all([
+    reservasDoMes(consulta, mes),
+    usuario ? meusPedidos(consulta, usuario.id) : Promise.resolve([]),
+  ]);
+  const { vazios, dias } = diasDoMes(mes);
+  const nomeDoMes = porExtenso(`${mes}-01`, { month: "long" });
+  const doDia = doMes.filter((r) => r.data === escolhido);
+  const agora = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(new Date());
+  const emAberto = (r: Reserva) => (r.status === "pendente" || r.status === "confirmado") && (r.data > atual || (r.data === atual && r.fim > agora));
+  const recursos = (r: Reserva) => r.recursos.join(", ") || "Sem recursos";
+
+  return (
+    <>
+      <Titulo titulo="Auditório" texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; um administrador confirma." icone="calendario" />
+      <div className="faixa secao colunas colunas-agenda">
+        <div>
+          <Foto arquivo="auditorio.jpg" descricao="Auditório da DRE" className="foto-sala" />
+          <nav className="mes-topo" aria-label="Mudar de mês">
+            <Link href={`/auditorio?mes=${outroMes(mes, -1)}`} scroll={false}>Mês anterior</Link>
+            <h2>{porExtenso(`${mes}-01`, { month: "long", year: "numeric" })}</h2>
+            <Link href={`/auditorio?mes=${outroMes(mes, 1)}`} scroll={false}>Próximo mês</Link>
+          </nav>
+          <div className="calendario">
+            {semana.map((s) => <span key={s} className="cal-semana">{s}</span>)}
+            {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} />)}
+            {dias.map((d) => {
+              const n = doMes.filter((r) => r.data === d).length;
+              // Texto oculto em vez de aria-label: o leitor de tela lê "3 de dezembro, 1 reserva",
+              // começando pelo que aparece na tela (WCAG 2.5.3).
+              return (
+                <Link key={d} href={`/auditorio?dia=${d}`} scroll={false}
+                  className={`cal-dia${d < atual ? " passado" : ""}${d === atual ? " hoje" : ""}`}
+                  aria-current={d === escolhido ? "date" : undefined}>
+                  {Number(d.slice(8))}
+                  <span className="oculto"> de {nomeDoMes}{d === atual ? ", hoje" : ""}{n === 0 ? ", sem reservas" : ","}</span>
+                  {n > 0 && <small>{n}<span className="oculto"> {n === 1 ? "reserva" : "reservas"}</span></small>}
+                </Link>
+              );
+            })}
+          </div>
+          <p className="legenda-calendario">O número em verde mostra quantas reservas confirmadas o dia tem.</p>
+
+          <section className="agenda-dia">
+            <h2>{porExtenso(escolhido, { weekday: "long", day: "numeric", month: "long" })}</h2>
+            {doDia.length === 0 ? (
+              <p>{escolhido < atual ? "Não houve reservas neste dia." : "Nenhuma reserva confirmada. A sala está livre."}</p>
+            ) : (
+              <>
+                <ul className="lista">
+                  {doDia.map((r) => (
+                    <li key={r.id} className="pessoa">
+                      <p><strong className="horas">{r.inicio} às {r.fim}</strong><br />{r.setor}<br />{recursos(r)}</p>
+                    </li>
+                  ))}
+                </ul>
+                {escolhido >= atual && <p className="ajuda">Os demais horários estão livres.</p>}
+              </>
+            )}
+          </section>
+        </div>
+
+        <div className="lateral">
+          <section className="painel">
+            <h2>Pedir a sala</h2>
+            {usuario ? (
+              <>
+                <p className="ajuda">Em nome de {usuario.nome}, {usuario.setor} ({usuario.email}). O horário só fica reservado depois que um administrador aprovar.</p>
+                <FormularioPedido key={escolhido} data={escolhido >= atual ? escolhido : atual} minimo={atual} />
+              </>
+            ) : (
+              <>
+                <p className="ajuda">Para pedir a sala você precisa de uma conta. O calendário é aberto para todos.</p>
+                <p className="acoes-editor">
+                  <Link href="/entrar" className="botao">Entrar</Link>
+                  <Link href="/cadastro">Criar cadastro</Link>
+                </p>
+              </>
+            )}
+          </section>
+          {usuario && (
+            <section className="painel">
+              <h2>Meus pedidos</h2>
+              {pedidos.length === 0 && <p>Você não tem pedidos futuros.</p>}
+              <ul className="minhas">
+                {pedidos.map((r) => (
+                  <li key={r.id}>
+                    <p>
+                      <Link href={`/auditorio?dia=${r.data}`} scroll={false}>{porExtenso(r.data, { day: "2-digit", month: "2-digit" })}</Link>
+                      {`, ${r.inicio} às ${r.fim}. `}
+                      <span className={`status ${r.status}`}>{rotulo[r.status]}</span>
+                    </p>
+                    {emAberto(r) && <CancelarPedido id={r.id} />}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

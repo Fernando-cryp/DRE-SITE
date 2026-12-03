@@ -1,0 +1,68 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { config as configuracao } from "@/lib/config";
+import { COOKIE_SESSAO } from "@/lib/cookie";
+
+/** Envios fora da gestão (login, cadastro, pedidos) são pequenos; só a gestão envia PDFs e imagens. */
+const LIMITE_ENVIO_PUBLICO = 1024 * 1024;
+
+function politicaDeSeguranca(nonce: string, https: boolean) {
+  const desenvolvimento = process.env.NODE_ENV === "development";
+  return [
+    "default-src 'self'",
+    // Só scripts com o nonce desta resposta (o Next.js aplica o nonce aos próprios scripts).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${desenvolvimento ? " 'unsafe-eval'" : ""}`,
+    // Estilos inline vêm das fontes do Next.js e de atributos style; não executam código.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "frame-src https://www.youtube-nocookie.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    ...(https ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+}
+
+export function proxy(pedido: NextRequest) {
+  const { pathname } = pedido.nextUrl;
+  const gestao = pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (pedido.method === "POST" && !gestao) {
+    const tamanho = pedido.headers.get("content-length");
+    if (tamanho === null) return new NextResponse("Informe o tamanho do envio.", { status: 411 });
+    if (Number(tamanho) > LIMITE_ENVIO_PUBLICO) return new NextResponse("Envio grande demais.", { status: 413 });
+  }
+
+  // Sem cookie de sessão não há o que conferir: vai direto ao login, com status 307.
+  // Quem tem cookie segue; cada página confere a sessão e a permissão no banco.
+  if (gestao && !pedido.cookies.has(COOKIE_SESSAO)) {
+    return NextResponse.redirect(new URL("/entrar", pedido.url));
+  }
+
+  const https = configuracao().cookieSeguro;
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = politicaDeSeguranca(nonce, https);
+  const cabecalhos = new Headers(pedido.headers);
+  cabecalhos.set("x-nonce", nonce);
+  cabecalhos.set("Content-Security-Policy", csp);
+
+  const resposta = NextResponse.next({ request: { headers: cabecalhos } });
+  resposta.headers.set("Content-Security-Policy", csp);
+  // HSTS só quando o portal está publicado com HTTPS (APP_URL com https://).
+  if (https) resposta.headers.set("Strict-Transport-Security", "max-age=31536000");
+  return resposta;
+}
+
+export const config = {
+  matcher: [
+    {
+      source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|logo-prefeitura-sp.png|fotos/).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
+};

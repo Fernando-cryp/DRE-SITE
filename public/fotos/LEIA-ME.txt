@@ -1,0 +1,4 @@
+Coloque aqui fotos próprias da DRE (com autorização de quem aparecer):
+  inicio.jpg     página inicial (horizontal, ex.: fachada)
+  auditorio.jpg  página do auditório (horizontal)
+Sem os arquivos, o portal funciona normalmente e não mostra espaço vazio.

@@ -1,0 +1,6 @@
+# Troque pelo nome do servidor na rede interna.
+# "tls internal" gera certificado próprio: os computadores precisam confiar nele.
+portal.exemplo.interno {
+    tls internal
+    reverse_proxy 127.0.0.1:3000
+}
