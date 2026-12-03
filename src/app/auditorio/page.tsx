@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Icone } from "@/components/Icones";
-import { CancelarPedido, FormularioPedido } from "@/components/FormulariosReserva";
+import { CalendarioTeclado } from "@/components/CalendarioTeclado";
 import { Foto } from "@/components/Foto";
+import { CancelarPedido, FormularioPedido } from "@/components/FormulariosReserva";
+import { Icone } from "@/components/Icones";
+import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { usuarioAtual } from "@/lib/sessao";
@@ -57,7 +59,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
             <h2>{porExtenso(`${mes}-01`, { month: "long", year: "numeric" })}</h2>
             <Link href={`/auditorio?mes=${outroMes(mes, 1)}`} scroll={false}>Próximo mês</Link>
           </nav>
-          <div className="calendario">
+          <CalendarioTeclado>
             {semana.map((s) => <span key={s} className="cal-semana">{s}</span>)}
             {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} />)}
             {dias.map((d) => {
@@ -65,7 +67,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
               // Texto oculto em vez de aria-label: o leitor de tela lê "3 de dezembro, 1 reserva",
               // começando pelo que aparece na tela (WCAG 2.5.3).
               return (
-                <Link key={d} href={`/auditorio?dia=${d}`} scroll={false}
+                <Link key={d} href={`/auditorio?dia=${d}`} scroll={false} data-dia={d}
                   className={`cal-dia${d < atual ? " passado" : ""}${d === atual ? " hoje" : ""}`}
                   aria-current={d === escolhido ? "date" : undefined}>
                   {Number(d.slice(8))}
@@ -74,8 +76,8 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
                 </Link>
               );
             })}
-          </div>
-          <p className="legenda-calendario">O número em verde mostra quantas reservas confirmadas o dia tem.</p>
+          </CalendarioTeclado>
+          <p className="legenda-calendario">O número em verde mostra quantas reservas confirmadas o dia tem. No teclado, use as setas para andar entre os dias.</p>
 
           <section className="agenda-dia">
             <h2>{porExtenso(escolhido, { weekday: "long", day: "numeric", month: "long" })}</h2>
@@ -83,6 +85,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
               <p>{escolhido < atual ? "Não houve reservas neste dia." : "Nenhuma reserva confirmada. A sala está livre."}</p>
             ) : (
               <>
+                <LinhaDoTempo reservas={doDia} />
                 <ul className="lista">
                   {doDia.map((r) => (
                     <li key={r.id} className="pessoa">
@@ -93,11 +96,12 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
                 {escolhido >= atual && <p className="ajuda">Os demais horários estão livres.</p>}
               </>
             )}
+            {escolhido >= atual && <p className="acoes-editor"><a href="#pedir" className="botao botao-claro"><Icone nome="calendario" />Pedir este dia</a></p>}
           </section>
         </div>
 
         <div className="lateral">
-          <section className="painel">
+          <section className="painel" id="pedir" tabIndex={-1}>
             <h2>Pedir a sala</h2>
             {usuario ? (
               <>

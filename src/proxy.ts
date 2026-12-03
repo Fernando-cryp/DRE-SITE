@@ -5,10 +5,11 @@ import { COOKIE_SESSAO } from "@/lib/cookie";
 /** Envios fora da gestão (login, cadastro, pedidos) são pequenos; só a gestão envia PDFs e imagens. */
 const LIMITE_ENVIO_PUBLICO = 1024 * 1024;
 /**
- * A capa da notícia é uma imagem, não uma página: a rota define a própria CSP ("default-src 'none'; sandbox"),
- * que a CSP de página substituiria. O PDF dos tutoriais continua com a CSP de página, como antes.
+ * A capa da notícia é uma imagem, não uma página: recebe a CSP de arquivo (a mesma que a rota define),
+ * inclusive nas respostas de erro. O PDF dos tutoriais continua com a CSP de página, como antes.
  */
 const CAPA_DE_NOTICIA = /^\/noticias\/[^/]+\/capa$/;
+const CSP_DE_ARQUIVO = "default-src 'none'; sandbox";
 
 function politicaDeSeguranca(nonce: string, https: boolean) {
   const desenvolvimento = process.env.NODE_ENV === "development";
@@ -47,9 +48,15 @@ export function proxy(pedido: NextRequest) {
   }
 
   const https = configuracao().cookieSeguro;
-  const resposta = CAPA_DE_NOTICIA.test(pathname) ? NextResponse.next() : comPoliticaDePagina(pedido, https);
+  const resposta = CAPA_DE_NOTICIA.test(pathname) ? comPoliticaDeArquivo() : comPoliticaDePagina(pedido, https);
   // HSTS só quando o portal está publicado com HTTPS (APP_URL com https://).
   if (https) resposta.headers.set("Strict-Transport-Security", "max-age=31536000");
+  return resposta;
+}
+
+function comPoliticaDeArquivo() {
+  const resposta = NextResponse.next();
+  resposta.headers.set("Content-Security-Policy", CSP_DE_ARQUIVO);
   return resposta;
 }
 

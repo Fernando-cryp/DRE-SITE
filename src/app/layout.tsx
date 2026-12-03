@@ -13,6 +13,7 @@ import "./estilos/03-componentes.css";
 import "./estilos/04-paginas.css";
 import "./estilos/05-responsivo.css";
 import "./estilos/06-gestao.css";
+import "./estilos/07-impressao.css";
 
 // Public Sans: fonte criada para serviços públicos digitais, legível em tela e em textos longos.
 const fonte = Public_Sans({ subsets: ["latin"], variable: "--fonte", display: "swap" });

@@ -13,7 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:migrar": "tsx --env-file=.env scripts/migrar.ts",
     "admin:criar": "tsx --env-file=.env scripts/criar-admin.ts",
-    "test": "tsx --test tests/migracoes.test.ts tests/acesso.test.ts tests/auditorio.test.ts tests/tutoriais.test.ts tests/noticias.test.ts tests/video.test.ts tests/ramais.test.ts tests/formulario.test.ts tests/seguranca.test.ts tests/busca.test.ts tests/seo.test.ts tests/consultas.test.ts tests/proxy.test.ts"
+    "test": "tsx --test tests/migracoes.test.ts tests/acesso.test.ts tests/auditorio.test.ts tests/tutoriais.test.ts tests/noticias.test.ts tests/video.test.ts tests/ramais.test.ts tests/formulario.test.ts tests/seguranca.test.ts tests/busca.test.ts tests/seo.test.ts tests/consultas.test.ts tests/proxy.test.ts tests/auditorio-fase2.test.ts tests/aviso-ao-sair.test.ts tests/trilha.test.tsx"
   },
   "dependencies": {
     "next": "^16.4.3",

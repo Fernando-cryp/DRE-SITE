@@ -2,6 +2,8 @@
 
 import { startTransition, useActionState, useState } from "react";
 import { acaoCriarCategoria, acaoExcluirCategoria, acaoSalvarNoticia, type Retorno } from "@/modules/noticias/acoes";
+import { Texto } from "./Texto";
+import { useAvisoAoSair } from "./useAvisoAoSair";
 
 const inicial: Retorno = {};
 type Item = { id: number; nome: string };
@@ -16,13 +18,17 @@ export function FormularioNoticia({ categorias, hoje, noticia }: {
   const [titulo, setTitulo] = useState(noticia?.titulo ?? "");
   const [data, setData] = useState(noticia?.data ?? hoje);
   const [publicado, setPublicado] = useState(noticia?.publicado ?? false);
+  const [texto, setTexto] = useState(noticia?.texto ?? "");
+  // Qualquer campo alterado (inclusive categoria e imagem) liga o aviso ao sair; salvar com sucesso sai da página.
+  const [alterado, setAlterado] = useState(false);
+  useAvisoAoSair(alterado && !enviando);
   const situacao = !publicado ? "Rascunho: fica visível só para editores." : data > hoje
     ? "Agendada: aparece para o público automaticamente na data escolhida."
     : "Publicada: visível para todos assim que for salva.";
 
   return (
     // Enviado por onSubmit para não limpar os campos quando houver erro.
-    <form className="formulario" onSubmit={(e) => {
+    <form className="formulario" onChange={() => setAlterado(true)} onSubmit={(e) => {
       e.preventDefault();
       const dados = new FormData(e.currentTarget);
       startTransition(() => acao(dados));
@@ -46,9 +52,17 @@ export function FormularioNoticia({ categorias, hoje, noticia }: {
       </div>
       <label>
         Texto da notícia
-        <textarea name="texto" rows={16} defaultValue={noticia?.texto} required maxLength={50000} />
+        <textarea name="texto" rows={16} value={texto} onChange={(e) => setTexto(e.target.value)} required maxLength={50000} />
         <span className="dica-campo">Deixe uma linha em branco entre parágrafos. Comece linhas com “1.” para passos numerados ou com “-” para listas.</span>
       </label>
+      <details className="previa">
+        <summary>Pré-visualizar o texto</summary>
+        {/* Mesmo componente da página pública: o que aparece aqui é o que o leitor verá. */}
+        <div className="previa-conteudo">
+          <h2 className="previa-titulo">{titulo.trim() || "Sem título"}</h2>
+          <div className="texto-corrido">{texto.trim() ? <Texto conteudo={texto} /> : <p className="ajuda">O texto ainda está vazio.</p>}</div>
+        </div>
+      </details>
 
       <fieldset className="grupo-campos">
         <legend>Imagem de capa</legend>

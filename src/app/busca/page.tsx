@@ -27,7 +27,8 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
     : [null, [], [], []];
   // Assuntos (com tutorial publicado) cujo nome combina com a busca: "impressora" leva a "Impressoras".
   const assuntos = todosAssuntos.filter((a) => combinaBusca(a.nome, busca));
-  const total = assuntos.length + (noticias?.total ?? 0) + tutoriais.length + ramais.length;
+  // Os assuntos são atalhos: os tutoriais deles já aparecem nos resultados, então só contam se nada mais combinou.
+  const total = (noticias?.total ?? 0) + tutoriais.length + ramais.length || assuntos.length;
   const q = encodeURIComponent(busca);
 
   return (

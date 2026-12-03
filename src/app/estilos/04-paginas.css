@@ -81,11 +81,6 @@
 .leitura p, .leitura ol, .leitura ul { margin-block: .75rem; }
 .leitura ol, .passos { list-style: decimal; padding-left: 1.4rem; }
 .leitura li { padding-left: .25rem; }
-/* A trilha dentro de .leitura não herda o estilo de lista numerada do texto */
-.leitura .trilha ol { list-style: none; padding-left: 0; margin-block: 0 .9rem; }
-.leitura .trilha li { padding-left: 0; }
-.leitura h1 { margin-block: .75rem 1rem; }
-.categoria { color: var(--azul); font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; }
 .voltar { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; color: var(--azul); text-decoration: none; }
 .voltar:hover { text-decoration: underline; }
 .voltar .icone { transform: rotate(180deg); width: 1.1rem; height: 1.1rem; }
@@ -191,3 +186,27 @@
 .estado-pagina > .icone { width: 3rem; height: 3rem; padding: .6rem; box-sizing: content-box; border-radius: var(--raio-g); background: var(--azul-100); color: var(--azul); }
 .estado-pagina p { color: var(--texto-suave); }
 .codigo-estado { font-size: .85rem; font-weight: 700; letter-spacing: .1em; color: var(--azul); }
+
+/* Tutorial: selos (assunto, vídeo, PDF) no cabeçalho da página */
+.tutorial-selos { display: flex; margin-top: .75rem; }
+.tutorial-selos a.selo { text-decoration: none; }
+.tutorial-selos a.selo:hover { background: var(--azul-200); }
+
+/* Vídeo carregado só ao clicar: a capa ocupa o mesmo espaço do vídeo */
+.video-capa { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .5rem; padding: 1rem; background: var(--azul-950); color: #fff; font: inherit; cursor: pointer; }
+.video-capa-icone { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--azul-600); transition: background-color 150ms ease; }
+.video-capa-icone .icone { width: 1.9rem; height: 1.9rem; }
+.video-capa-texto { font-size: 1.15rem; font-weight: 700; }
+.video-capa small { color: #c3d2e4; font-size: .85rem; }
+.video-capa:hover .video-capa-icone { background: var(--azul); }
+
+/* Auditório: horários ocupados do dia */
+.linha-tempo { margin-block: .25rem 1rem; }
+.linha-tempo-trilho { position: relative; height: 1.1rem; background: var(--verde-claro); border: 1px solid var(--borda); border-radius: var(--raio-p); overflow: hidden; }
+.linha-tempo-bloco { position: absolute; top: 0; bottom: 0; background: var(--azul); border-inline: 1px solid var(--branco); }
+.linha-tempo-marcas { position: relative; height: 1.2rem; margin-top: .2rem; font-size: .75rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+.linha-tempo-marcas span { position: absolute; transform: translateX(-50%); }
+.linha-tempo-marcas span:first-child { transform: none; }
+.linha-tempo-marcas span:last-child:not(:first-child) { transform: translateX(-100%); }
+#pedir { scroll-margin-top: 1rem; }
+#pedir:focus { outline: none; }

@@ -9,6 +9,8 @@ export const instituicao = {
   nome: "Diretoria Regional de Educação Pirituba/Jaraguá",
   vinculo: "Prefeitura de São Paulo",
   telefone: TRONCO,
+  /** O mesmo telefone no formato internacional (Brasil, DDD 11), usado nos dados estruturados. */
+  telefoneInternacional: /^\d{4}-\d{4}$/.test(TRONCO) ? `+55 11 ${TRONCO}` : "",
   endereco: "",
   horario: "",
   email: "",

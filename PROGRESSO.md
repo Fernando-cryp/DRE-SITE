@@ -204,3 +204,25 @@ Git iniciado: `main` = versão de referência (`995d23f`); alterações no ramo 
 
 **Ainda pendente**: 14 `style` inline nas telas de gestão; conferir a gestão com login de administrador;
 testar o PDF no Firefox.
+
+## Fase 2 do plano de melhorias — concluída (03/12/2026)
+
+Ramo `fase-2` (a partir de `fase-1`), ainda sem commit.
+
+| Item | O que mudou |
+|---|---|
+| D4 | Tutorial com o cabeçalho das páginas internas (trilha, ícone, título, selos de assunto/Vídeo/PDF). |
+| F1 | Vídeo do YouTube só carrega ao clicar (`VideoYoutube`); o foco vai para o vídeo. |
+| F2 | Estilo de impressão (`07-impressao.css`) e botão "Imprimir" em ramais, notícias e tutoriais. |
+| A2 | Calendário: o Tab entra só no dia escolhido; setas, Home e End andam entre os dias (`CalendarioTeclado`). |
+| A3 | Links do rodapé com 31 px de altura de clique (antes 17 px). |
+| U2 | Notícia: prévia do texto com o mesmo componente da página pública; aviso ao sair com alterações não salvas. |
+| U4 | Auditório: linha do tempo dos horários ocupados e botão "Pedir este dia". |
+| F3 | Gestão de reservas: histórico (somente leitura) com quem aprovou, recusou ou cancelou, e quando. |
+| Revisão | Trilha só marca como atual o último passo sem endereço; capa com CSP de arquivo também nos erros; datas de atualização das notícias em UTC; `dateModified` e telefone internacional no JSON-LD; contagem da busca sem duplicar assuntos. |
+
+**Resultados**: typecheck OK · `npm test` 41/41 · build OK · 36 páginas comparadas com o fim da Fase 1 sem
+regressão · histórico conferido no banco real em transação somente leitura · nenhum dado gravado.
+
+**Ainda pendente**: conferir com login a prévia/aviso da notícia e o histórico de reservas; o aviso ao sair
+não cobre Voltar/Avançar do navegador; a linha do tempo só foi vista com horários de exemplo (não há reserva confirmada).

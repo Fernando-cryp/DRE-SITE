@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { Icone } from "@/components/Icones";
 import { Texto } from "@/components/Texto";
-import { Trilha } from "@/components/Titulo";
+import { Titulo } from "@/components/Titulo";
+import { VideoYoutube } from "@/components/VideoYoutube";
 import { consulta } from "@/db";
 import { usuarioAtual } from "@/lib/sessao";
 import { podeEditar, porSlug } from "@/modules/tutoriais/servico";
@@ -36,36 +38,46 @@ export default async function PaginaTutorial({ params }: Parametros) {
   const tutorial = editor ? await porSlug(consulta, slug, true) : await tutorialPublico(slug);
   if (!tutorial) notFound();
   const pdf = `/tutoriais/${tutorial.slug}/pdf`;
+  const doAssunto = `/tutoriais?assunto=${tutorial.assuntoId}`;
+  const temTexto = tutorial.conteudo.trim() !== "";
   return (
-    <article className="faixa leitura secao">
-      <Trilha passos={[{ href: "/tutoriais", rotulo: "Tutoriais" }, { href: `/tutoriais?assunto=${tutorial.assuntoId}`, rotulo: tutorial.assunto }]} />
-      <h1>{tutorial.titulo}</h1>
-      <p className="categoria">{tutorial.assunto}</p>
-      {!tutorial.publicado && <p className="aviso">Rascunho: somente editores conseguem ver.</p>}
-      {tutorial.videoId && (
-        <>
-          <iframe
-            className="video"
-            src={`https://www.youtube-nocookie.com/embed/${tutorial.videoId}`}
-            title={`Vídeo: ${tutorial.titulo}`}
-            allow="encrypted-media; picture-in-picture; fullscreen"
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-          <p><a href={`https://www.youtube.com/watch?v=${tutorial.videoId}`} target="_blank" rel="noreferrer" className="voltar">Assistir no YouTube<Icone nome="externo" /></a></p>
-        </>
-      )}
-      <Texto conteudo={tutorial.conteudo} />
-      {tutorial.pdfArquivo && (
-        <p className="manual">
-          <a href={pdf} target="_blank" rel="noreferrer" className="botao"><Icone nome="pdf" />Abrir o manual em PDF</a>
-          <a href={`${pdf}?baixar=1`} className="botao botao-claro"><Icone nome="baixar" />Baixar PDF</a>
+    <>
+      <Titulo
+        titulo={tutorial.titulo}
+        icone="livro"
+        trilha={[{ href: "/tutoriais", rotulo: "Tutoriais" }, { href: doAssunto, rotulo: tutorial.assunto }]}
+      >
+        <p className="selos tutorial-selos">
+          <Link href={doAssunto} className="selo selo-azul">{tutorial.assunto}</Link>
+          {tutorial.videoId && <span className="selo"><Icone nome="video" />Vídeo</span>}
+          {tutorial.pdfArquivo && <span className="selo"><Icone nome="pdf" />PDF</span>}
         </p>
-      )}
-      <p className="acoes-editor">
-        {editor && <Link href={`/admin/tutoriais/${tutorial.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
-        <Link href="/tutoriais" className="voltar"><Icone nome="seta" />Todos os tutoriais</Link>
-      </p>
-    </article>
+      </Titulo>
+      {/* Mesmo alinhamento das outras páginas internas; a coluna estreita facilita a leitura. */}
+      <article className="faixa secao">
+        <div className="leitura">
+          {!tutorial.publicado && <p className="aviso">Rascunho: somente editores conseguem ver.</p>}
+          {tutorial.videoId && (
+            <>
+              <VideoYoutube id={tutorial.videoId} titulo={tutorial.titulo} />
+              <p><a href={`https://www.youtube.com/watch?v=${tutorial.videoId}`} target="_blank" rel="noreferrer" className="voltar">Assistir no YouTube<Icone nome="externo" /></a></p>
+            </>
+          )}
+          {temTexto && <Texto conteudo={tutorial.conteudo} />}
+          {!temTexto && tutorial.pdfArquivo && <p>O passo a passo está no manual em PDF.</p>}
+          {tutorial.pdfArquivo && (
+            <p className="manual">
+              <a href={pdf} target="_blank" rel="noreferrer" className="botao"><Icone nome="pdf" />Abrir o manual em PDF</a>
+              <a href={`${pdf}?baixar=1`} className="botao botao-claro"><Icone nome="baixar" />Baixar PDF</a>
+            </p>
+          )}
+          <p className="acoes-editor">
+            {editor && <Link href={`/admin/tutoriais/${tutorial.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
+            {temTexto && <BotaoImprimir />}
+            <Link href="/tutoriais" className="voltar"><Icone nome="seta" />Todos os tutoriais</Link>
+          </p>
+        </div>
+      </article>
+    </>
   );
 }

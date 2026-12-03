@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
+import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
@@ -42,12 +43,15 @@ export default async function Ramais({ searchParams }: { searchParams: Promise<{
         </form>
         {podeEditar(usuario) && <AcoesEditor gerenciar={{ href: "/admin/ramais", rotulo: "Gerenciar ramais" }} />}
         {lista.length ? (
-          <table className="tabela-ramais">
-            <thead><tr><th scope="col">Setor</th><th scope="col">Ramal</th></tr></thead>
-            <tbody>
-              {lista.map((r) => <tr key={r.id}><th scope="row">{r.setor}</th><td>{r.numeros}</td></tr>)}
-            </tbody>
-          </table>
+          <>
+            <p className="acoes-editor"><BotaoImprimir /></p>
+            <table className="tabela-ramais">
+              <thead><tr><th scope="col">Setor</th><th scope="col">Ramal</th></tr></thead>
+              <tbody>
+                {lista.map((r) => <tr key={r.id}><th scope="row">{r.setor}</th><td>{r.numeros}</td></tr>)}
+              </tbody>
+            </table>
+          </>
         ) : (
           <div className="vazio"><Icone nome="telefone" /><p>{busca ? <>Nada encontrado. <Link href="/ramais">Ver todos os ramais</Link>.</> : "Nenhum ramal cadastrado."}</p></div>
         )}

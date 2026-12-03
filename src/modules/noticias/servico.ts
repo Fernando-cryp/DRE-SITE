@@ -21,7 +21,7 @@ const VISIVEL = "(n.publicado AND n.publicada_em <= (now() AT TIME ZONE 'America
 
 const selecao = (texto = "n.texto") => `SELECT n.id, n.slug, n.titulo, n.categoria_id, c.nome AS categoria, ${texto} AS texto, n.capa,
   to_char(n.publicada_em, 'YYYY-MM-DD') AS data, n.publicado, ${VISIVEL} AS visivel,
-  to_char(n.atualizado_em AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SS') AS atualizado_em
+  to_char(n.atualizado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS atualizado_em
   FROM noticias n JOIN categorias c ON c.id = n.categoria_id`;
 const SELECAO = selecao();
 

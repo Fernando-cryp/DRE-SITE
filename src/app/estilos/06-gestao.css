@@ -89,3 +89,10 @@
   .gestao-titulo-acoes { width: 100%; }
   .tabela th, .tabela td { padding: .7rem .75rem; }
 }
+
+/* Prévia da notícia no formulário */
+.previa { border: 1px solid var(--borda); border-radius: var(--raio); background: var(--branco); }
+.previa summary { cursor: pointer; padding: .75rem 1rem; font-weight: 650; color: var(--azul); }
+.previa[open] summary { border-bottom: 1px solid var(--borda); }
+.previa-conteudo { padding: 1rem 1.25rem 1.25rem; max-height: 32rem; overflow: auto; }
+.previa-titulo { font-size: 1.6rem; margin-bottom: .75rem; color: var(--azul-950); }

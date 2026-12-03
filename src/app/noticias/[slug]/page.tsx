@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { Compartilhar } from "@/components/Compartilhar";
 import { Icone } from "@/components/Icones";
 import { CapaNoticia, CartaoNoticia, dataDaNoticia, enderecoDaCapa, enderecoDaNoticia } from "@/components/Noticia";
@@ -56,6 +57,7 @@ export default async function PaginaNoticia({ params }: Parametros) {
     "@type": "NewsArticle",
     headline: noticia.titulo,
     datePublished: noticia.data,
+    dateModified: noticia.atualizadoEm,
     articleSection: noticia.categoria,
     mainEntityOfPage: endereco,
     ...(capa && { image: [`${config().url}${capa}`] }),
@@ -89,6 +91,7 @@ export default async function PaginaNoticia({ params }: Parametros) {
             {estado === "publicada" ? <Compartilhar url={endereco} titulo={noticia.titulo} /> : <span />}
             <div className="acoes-editor" style={{ margin: 0 }}>
               {editor && <Link href={`/admin/noticias/${noticia.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
+              <BotaoImprimir />
               <Link href="/noticias" className="voltar"><Icone nome="seta" />Todas as notícias</Link>
             </div>
           </footer>

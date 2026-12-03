@@ -55,7 +55,8 @@
 .rodape-marca strong { display: block; color: #fff; font-size: 1.15rem; font-weight: 750; margin-bottom: .35rem; }
 .rodape-marca p + p { margin-top: .6rem; }
 .rodape-titulo { color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .85rem; }
-.rodape-links { display: grid; gap: .45rem; }
+.rodape-links { display: grid; gap: .1rem; }
+.rodape-links a { display: inline-block; padding-block: .2rem; }
 .rodape a { text-decoration: none; }
 .rodape a:hover { color: #fff; text-decoration: underline; }
 .rodape :focus-visible { outline-color: var(--amarelo); }

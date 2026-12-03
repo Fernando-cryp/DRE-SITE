@@ -13,9 +13,10 @@ const AGORA_SP = "(now() AT TIME ZONE 'America/Sao_Paulo')";
 const limpar = (t: string) => t.trim().replace(/\s+/g, " ");
 const LETRAS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-const SELECAO = `SELECT r.id, r.nome, r.setor, r.contato, r.codigo, to_char(r.data, 'YYYY-MM-DD') AS data,
+const COLUNAS = `r.id, r.nome, r.setor, r.contato, r.codigo, to_char(r.data, 'YYYY-MM-DD') AS data,
   to_char(r.inicio, 'HH24:MI') AS inicio, to_char(r.fim, 'HH24:MI') AS fim,
-  r.projetor, r.microfone, r.computador, r.status FROM reservas r`;
+  r.projetor, r.microfone, r.computador, r.status`;
+const SELECAO = `SELECT ${COLUNAS} FROM reservas r`;
 
 function ler(l: Record<string, any>): Reserva {
   return {
@@ -122,4 +123,31 @@ export async function pedidosPendentes(q: Consulta) {
 export async function confirmadasFuturas(q: Consulta) {
   const linhas = await q(`${SELECAO} WHERE r.status = 'confirmado' AND (r.data + r.fim) > ${AGORA_SP} ORDER BY r.data, r.inicio LIMIT 50`);
   return linhas.map(ler);
+}
+
+export type ReservaHistorico = Reserva & { decididoPor: string | null; decididoEm: string | null; canceladoPor: string | null; canceladoEm: string | null };
+
+const QUANDO = (coluna: string) => `to_char(${coluna} AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY HH24:MI')`;
+
+/**
+ * Reservas encerradas (já passaram, recusadas ou canceladas), da encerrada mais recentemente para a mais antiga,
+ * com quem decidiu e quem cancelou. Somente leitura: os dados já são gravados ao decidir e cancelar.
+ */
+export async function historico(q: Consulta, limite = 100): Promise<ReservaHistorico[]> {
+  const linhas = await q(
+    `SELECT ${COLUNAS},
+       d.nome AS decidido_por_nome, ${QUANDO("r.decidido_em")} AS decidido_em,
+       c.nome AS cancelado_por_nome, ${QUANDO("r.cancelado_em")} AS cancelado_em
+     FROM reservas r
+     LEFT JOIN usuarios d ON d.id = r.decidido_por
+     LEFT JOIN usuarios c ON c.id = r.cancelado_por
+     WHERE r.status IN ('recusado', 'cancelado') OR (r.data + r.fim) <= ${AGORA_SP}
+     ORDER BY COALESCE(r.cancelado_em, r.decidido_em, (r.data + r.fim) AT TIME ZONE 'America/Sao_Paulo') DESC, r.id DESC LIMIT $1`,
+    [limite],
+  );
+  return linhas.map((l) => ({
+    ...ler(l),
+    decididoPor: l.decidido_por_nome ?? null, decididoEm: l.decidido_em ?? null,
+    canceladoPor: l.cancelado_por_nome ?? null, canceladoEm: l.cancelado_em ?? null,
+  }));
 }

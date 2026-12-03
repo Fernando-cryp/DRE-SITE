@@ -18,6 +18,12 @@ test("lista de notícias sem texto não lê a coluna texto do banco", async () =
   assert.equal(/\bn\.texto\b/.test(sqls[1]!.split("FROM")[0]!), true);
 });
 
+test("data de atualização das notícias em UTC (com Z), para metadados e dados estruturados", async () => {
+  const { q, sqls } = bancoFalso();
+  await listarNoticias(q, {});
+  assert.ok(sqls[0]!.includes(`to_char(n.atualizado_em AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS atualizado_em`));
+});
+
 test("sitemap: notícias e tutoriais sem ler os textos", async () => {
   const { q, sqls } = bancoFalso([{ slug: "aviso", atualizado_em: "2026-12-03T15:00:00Z" }]);
   assert.deepEqual(await enderecosDeNoticias(q), [{ slug: "aviso", atualizadoEm: "2026-12-03T15:00:00Z" }]);

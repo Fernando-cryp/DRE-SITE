@@ -1,0 +1,17 @@
+/* Impressão (ramais, notícias, tutoriais): só o conteúdo, sem menus, botões e rodapé. */
+@media print {
+  @page { margin: 1.5cm; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .pular, .topo-barra, .menu, .menu-botao, .rodape, .trilha, .cabecalho-pagina-icone,
+  form[role="search"], .acoes-editor, .compartilhar, .botao, button, .video, .filtros, .paginacao,
+  .secao-superficie, .manual, .voltar { display: none !important; }
+  .topo { position: static; border: 0; box-shadow: none; }
+  .cabecalho-pagina { background: none; border: 0; padding: .5cm 0; }
+  .faixa { max-width: none; padding-inline: 0; }
+  .secao { padding-block: 0; }
+  a { color: #000; text-decoration: none; }
+  .texto-corrido a[href^="http"]::after, .leitura a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9pt; }
+  .tabela-ramais { width: 100%; box-shadow: none; }
+  .tabela-ramais tr, .lista li, p, li { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; color: #000; }
+}

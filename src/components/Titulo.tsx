@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Icone, type NomeIcone } from "./Icones";
 
@@ -13,15 +14,19 @@ export function Trilha({ passos }: { passos: Passo[] }) {
     <nav aria-label="Você está em" className="trilha">
       <ol>
         {todos.map((p, i) => (
-          <li key={i}>{p.href ? <Link href={p.href}>{p.rotulo}</Link> : <span aria-current="page">{p.rotulo}</span>}</li>
+          <li key={i}>
+            {p.href ? <Link href={p.href}>{p.rotulo}</Link> : <span aria-current={i === todos.length - 1 ? "page" : undefined}>{p.rotulo}</span>}
+          </li>
         ))}
       </ol>
     </nav>
   );
 }
 
-/** Cabeçalho das páginas internas: trilha de navegação, ícone, título e descrição. */
-export function Titulo({ titulo, texto, icone, trilha }: { titulo: string; texto?: string; icone?: NomeIcone; trilha?: Passo[] }) {
+/** Cabeçalho das páginas internas: trilha de navegação, ícone, título, descrição e, se houver, um complemento. */
+export function Titulo({ titulo, texto, icone, trilha, children }: {
+  titulo: string; texto?: string; icone?: NomeIcone; trilha?: Passo[]; children?: ReactNode;
+}) {
   return (
     <div className="cabecalho-pagina">
       <div className="faixa">
@@ -31,6 +36,7 @@ export function Titulo({ titulo, texto, icone, trilha }: { titulo: string; texto
           <div>
             <h1>{titulo}</h1>
             {texto && <p>{texto}</p>}
+            {children}
           </div>
         </div>
       </div>

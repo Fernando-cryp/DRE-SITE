@@ -42,7 +42,7 @@ export default async function Inicio() {
     name: instituicao.nome,
     alternateName: instituicao.sigla,
     url: `${config().url}/`,
-    telephone: instituicao.telefone,
+    ...(instituicao.telefoneInternacional && { telephone: instituicao.telefoneInternacional }),
     ...(instituicao.email && { email: instituicao.email }),
     ...(instituicao.endereco && { address: instituicao.endereco }),
     parentOrganization: { "@type": "GovernmentOrganization", name: instituicao.vinculo },

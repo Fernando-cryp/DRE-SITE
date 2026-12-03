@@ -28,7 +28,8 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
   const assunto = assuntos.find((a) => String(a.id) === parametros.assunto);
   const lista = await listar(consulta, { busca, assuntoId: assunto?.id });
   const editor = podeEditar(await usuarioAtual());
-  // Sem resultado, sugere assuntos cujo nome combina com a busca ("impressora" → "Impressoras").
+  // Sem resultado dentro de um assunto, sugere outros assuntos (com tutorial publicado) cujo nome combina com a busca.
+  // Sem assunto escolhido isso quase nunca ocorre: a busca de tutoriais já procura no nome do assunto.
   const comPublicados = busca && lista.length === 0 ? await listarAssuntos(consulta, { comPublicados: true }) : [];
   const sugeridos = comPublicados.filter((a) => a.id !== assunto?.id && combinaBusca(a.nome, busca));
 

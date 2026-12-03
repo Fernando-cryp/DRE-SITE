@@ -12,8 +12,8 @@ test("páginas e o PDF dos tutoriais recebem a CSP com nonce", () => {
   assert.match(csp("/tutoriais/como-abrir-um-ticket/pdf") ?? "", /'nonce-/);
 });
 
-test("capa de notícia mantém a própria CSP (sandbox): o proxy não a substitui", () => {
-  assert.equal(csp("/noticias/aviso/capa"), null);
+test("capa de notícia: CSP de arquivo (sandbox), inclusive nas respostas de erro da rota", () => {
+  assert.equal(csp("/noticias/aviso/capa"), "default-src 'none'; sandbox");
 });
 
 test("com HTTPS, o HSTS vale também para a capa", () => {
