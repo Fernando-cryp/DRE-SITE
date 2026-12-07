@@ -8,7 +8,7 @@ import { LinhaDoTempo } from "@/components/LinhaDoTempo";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { usuarioAtual } from "@/lib/sessao";
-import { dataValida, diasDoMes, hoje, outroMes, porExtenso } from "@/modules/auditorio/calendario";
+import { dataValida, diasDoMes, diaUtil, FUNCIONAMENTO, hoje, outroMes, porExtenso, proximoDiaUtil } from "@/modules/auditorio/calendario";
 import { meusPedidos, reservasDoMes, type Reserva } from "@/modules/auditorio/servico";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
     <>
       <Titulo
         titulo="Auditório"
-        texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; o Gabinete confirma."
+        texto={`Veja os horários ocupados e peça a reserva da sala, de ${FUNCIONAMENTO.dias}, ${FUNCIONAMENTO.horas}. Entre com a sua conta para pedir; o Gabinete confirma.`}
         acao={<>
           <p><strong>Escolha o dia no calendário</strong> e envie o pedido pelo formulário.</p>
           <a href="#pedir" className="botao"><Icone nome="calendario" />Pedir a sala</a>
@@ -71,14 +71,15 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
             {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} />)}
             {dias.map((d) => {
               const n = doMes.filter((r) => r.data === d).length;
+              const fechado = !diaUtil(d);
               // Texto oculto em vez de aria-label: o leitor de tela lê "3 de dezembro, 1 reserva",
               // começando pelo que aparece na tela (WCAG 2.5.3).
               return (
                 <Link key={d} href={`/auditorio?dia=${d}`} scroll={false} data-dia={d}
-                  className={`cal-dia${d < atual ? " passado" : ""}${d === atual ? " hoje" : ""}`}
+                  className={`cal-dia${d < atual ? " passado" : ""}${fechado ? " fechado" : ""}${d === atual ? " hoje" : ""}`}
                   aria-current={d === escolhido ? "date" : undefined}>
                   {Number(d.slice(8))}
-                  <span className="oculto"> de {nomeDoMes}{d === atual ? ", hoje" : ""}{n === 0 ? ", sem reservas" : ","}</span>
+                  <span className="oculto"> de {nomeDoMes}{d === atual ? ", hoje" : ""}{fechado && n === 0 ? ", DRE fechada" : n === 0 ? ", sem reservas" : ","}</span>
                   {n > 0 && <small>{n}<span className="oculto"> {n === 1 ? "reserva" : "reservas"}</span></small>}
                 </Link>
               );
@@ -86,12 +87,14 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
             {/* Completa a última semana, para a grade não ficar aberta depois do último dia. */}
             {Array.from({ length: (7 - ((vazios + dias.length) % 7)) % 7 }, (_, i) => <span key={`f${i}`} />)}
           </CalendarioTeclado>
-          <p className="legenda-calendario">A borda amarela marca hoje; o número em verde mostra quantas reservas confirmadas o dia tem. No teclado, use as setas para andar entre os dias.</p>
+          <p className="legenda-calendario">Reservas de {FUNCIONAMENTO.dias}, {FUNCIONAMENTO.horas}; sábados e domingos aparecem em cinza. A borda amarela marca hoje; o número em verde mostra quantas reservas confirmadas o dia tem. No teclado, use as setas para andar entre os dias.</p>
 
           <section className="agenda-dia">
             <h2>{porExtenso(escolhido, { weekday: "long", day: "numeric", month: "long" })}</h2>
             {doDia.length === 0 ? (
-              <p>{escolhido < atual ? "Não houve reservas neste dia." : "Nenhuma reserva confirmada. A sala está livre."}</p>
+              <p>{escolhido < atual ? "Não houve reservas neste dia."
+                : !diaUtil(escolhido) ? `A DRE fica fechada aos sábados e domingos. O auditório pode ser reservado de ${FUNCIONAMENTO.dias}, ${FUNCIONAMENTO.horas}.`
+                : `Nenhuma reserva confirmada. A sala está livre ${FUNCIONAMENTO.horas}.`}</p>
             ) : (
               <>
                 <LinhaDoTempo reservas={doDia} />
@@ -102,10 +105,10 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
                     </li>
                   ))}
                 </ul>
-                {escolhido >= atual && <p className="ajuda">Os demais horários estão livres.</p>}
+                {escolhido >= atual && <p className="ajuda">Os demais horários, {FUNCIONAMENTO.horas}, estão livres.</p>}
               </>
             )}
-            {escolhido >= atual && <p className="acoes-editor"><a href="#pedir" className="botao botao-claro"><Icone nome="calendario" />Pedir este dia</a></p>}
+            {escolhido >= atual && diaUtil(escolhido) && <p className="acoes-editor"><a href="#pedir" className="botao botao-claro"><Icone nome="calendario" />Pedir este dia</a></p>}
           </section>
         </div>
 
@@ -115,7 +118,8 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
             {usuario ? (
               <>
                 <p className="ajuda">Em nome de {usuario.nome}, {usuario.setor} ({usuario.email}). O horário só fica reservado depois que o Gabinete aprovar.</p>
-                <FormularioPedido key={escolhido} data={escolhido >= atual ? escolhido : atual} minimo={atual} />
+                <p className="ajuda">A sala pode ser pedida de {FUNCIONAMENTO.dias}, {FUNCIONAMENTO.horas}.</p>
+                <FormularioPedido key={escolhido} data={proximoDiaUtil(escolhido >= atual ? escolhido : atual)} minimo={atual} />
               </>
             ) : (
               <>

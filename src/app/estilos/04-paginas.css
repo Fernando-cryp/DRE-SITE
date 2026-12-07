@@ -165,6 +165,9 @@
 .cal-dia small { background: var(--verde); color: #fff; border-radius: 999px; padding: 0 .45rem; font-size: .72rem; font-weight: 700; }
 .cal-dia.passado { background: var(--superficie); }
 .calendario a.passado { color: var(--texto-fraco); }
+/* Sábado e domingo: a DRE fica fechada */
+.cal-dia.fechado { background: var(--superficie); }
+.calendario a.fechado { color: var(--texto-fraco); font-weight: 400; }
 .cal-dia.hoje { box-shadow: inset 0 3px 0 var(--amarelo); font-weight: 750; }
 .calendario a[aria-current] { background: var(--azul); color: #fff; font-weight: 700; }
 .calendario a:hover:not([aria-current]) { background: var(--azul-50); }

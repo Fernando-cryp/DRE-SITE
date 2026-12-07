@@ -27,8 +27,8 @@ export function FormularioPedido({ data, minimo }: { data: string; minimo: strin
       <Mensagem estado={estado} />
       <label>Data<input type="date" min={minimo} {...texto("data")} /></label>
       <div className="dupla">
-        <label>Início<input type="time" {...texto("inicio")} /></label>
-        <label>Fim<input type="time" {...texto("fim")} /></label>
+        <label>Início<input type="time" min="07:00" max="18:00" {...texto("inicio")} /></label>
+        <label>Fim<input type="time" min="07:00" max="18:00" {...texto("fim")} /></label>
       </div>
       <p className="legenda">Recursos necessários</p>
       <div className="recursos">

@@ -356,3 +356,18 @@ Busca tolerante a erros de digitação, com sugestões enquanto a pessoa digita.
 
 - No quadro "Falar com a TIC" da página Suporte, entrou o botão **Abrir chamado no Suporte.SME**, que abre https://suporte.sme.prefeitura.sp.gov.br/support/home em nova aba. Junto vai uma frase curta de orientação. "Ramais da TIC" continua no mesmo quadro, como botão secundário.
 - Verificado com Playwright no build de produção, PC e celular: o link está correto, abre em nova aba, sem erros e sem rolagem lateral.
+
+## Auditório: horário da DRE (07/12/2026)
+
+Horário informado pela DRE: **segunda a sexta, das 7h às 18h; sábado e domingo, fechado**. Fica em `FUNCIONAMENTO` (`src/modules/auditorio/calendario.ts`), em um lugar só.
+
+- Saiu o "Livre o dia todo". No Início, a faixa "Hoje na DRE" e o cartão do Auditório mostram "Livre das 7h às 18h", o número de reservas do dia ou "Fechado (fim de semana)".
+- Página Auditório:
+  - o horário aparece no texto de abertura, na legenda e no formulário;
+  - sábados e domingos ficam em cinza no calendário, e o leitor de tela diz "DRE fechada";
+  - no fim de semana, o dia diz que a DRE está fechada e não oferece "Pedir este dia";
+  - o formulário já sugere o próximo dia útil;
+  - a linha do tempo vai das 7h às 18h, e só se estende se uma reserva antiga sair dessa faixa.
+- **Validação:** pedidos no sábado ou domingo, ou fora das 7h às 18h, são recusados com mensagem clara. Os campos de hora têm `min`/`max`. Reservas já existentes não foram alteradas.
+- O rodapé (Atendimento) passou a mostrar "Segunda a sexta, das 7h às 18h" (`instituicao.horario`).
+- Testes: 62/62, com novos casos de dia útil, horário e recusa de pedido. Typecheck e build ok. Playwright no build de produção, PC e celular, sem erros e sem rolagem lateral.

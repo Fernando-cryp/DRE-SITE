@@ -133,7 +133,7 @@ export default async function Inicio() {
                 <p>
                   Agenda da sala e pedido de reserva.
                   {reservasHoje !== undefined && (
-                    <> <span className="servico-dado">{reservasHoje ? `Hoje: ${situacaoDoAuditorio(reservasHoje)}.` : "Livre hoje."}</span></>
+                    <> <span className="servico-dado">Hoje: {situacaoDoAuditorio(reservasHoje, dia).replace(/^./, (l) => l.toLowerCase())}.</span></>
                   )}
                 </p>
               </Link>

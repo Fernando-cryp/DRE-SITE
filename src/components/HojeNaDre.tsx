@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { porExtenso } from "@/modules/auditorio/calendario";
+import { diaUtil, FUNCIONAMENTO, porExtenso } from "@/modules/auditorio/calendario";
 import type { Noticia } from "@/modules/noticias/servico";
 import { enderecoDaNoticia } from "./Noticia";
 
-export const situacaoDoAuditorio = (reservas: number) =>
-  reservas === 0 ? "Livre o dia todo" : `${reservas} ${reservas === 1 ? "reserva confirmada" : "reservas confirmadas"}`;
+/** Situação do auditório no dia: fechado no fim de semana, livre no horário da DRE ou quantas reservas tem. */
+export const situacaoDoAuditorio = (reservas: number, dia: string) =>
+  !diaUtil(dia) ? "Fechado (fim de semana)"
+  : reservas === 0 ? `Livre ${FUNCIONAMENTO.horas}`
+  : `${reservas} ${reservas === 1 ? "reserva confirmada" : "reservas confirmadas"}`;
 
 /**
  * Faixa "Hoje na DRE" no fim da abertura da página inicial: o dia, a agenda do auditório, a notícia mais recente
@@ -24,7 +27,7 @@ export function HojeNaDre({ dia, reservasHoje, ultima, telefone }: {
         {reservasHoje !== undefined && (
           <div className="hoje-item">
             <dt>Auditório</dt>
-            <dd><Link href="/auditorio" className={reservasHoje === 0 ? "hoje-livre" : undefined}>{situacaoDoAuditorio(reservasHoje)}</Link></dd>
+            <dd><Link href="/auditorio" className={reservasHoje === 0 && diaUtil(dia) ? "hoje-livre" : undefined}>{situacaoDoAuditorio(reservasHoje, dia)}</Link></dd>
           </div>
         )}
         {ultima && (

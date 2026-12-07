@@ -11,6 +11,29 @@ export function dataValida(data: string) {
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(data);
 }
 
+/**
+ * Horário em que a DRE está aberta e o auditório pode ser reservado (informado pela DRE em 07/12/2026):
+ * segunda a sexta, das 7h às 18h; sábado e domingo, fechado.
+ */
+export const FUNCIONAMENTO = { abre: "07:00", fecha: "18:00", horas: "das 7h às 18h", dias: "segunda a sexta" } as const;
+
+/** Segunda a sexta. */
+export const diaUtil = (data: string) => { const d = new Date(`${data}T12:00:00Z`).getUTCDay(); return d >= 1 && d <= 5; };
+
+/** O próprio dia, se for útil, ou o próximo dia útil. */
+export function proximoDiaUtil(data: string) {
+  const d = new Date(`${data}T12:00:00Z`);
+  while (![1, 2, 3, 4, 5].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Por que um pedido está fora do horário da DRE, ou null se está dentro. Horas no formato HH:MM. */
+export function foraDoFuncionamento(data: string, inicio: string, fim: string) {
+  if (!diaUtil(data)) return "A DRE fica fechada aos sábados e domingos. Escolha um dia de segunda a sexta.";
+  if (inicio < FUNCIONAMENTO.abre || fim > FUNCIONAMENTO.fecha) return `Escolha um horário ${FUNCIONAMENTO.horas}, quando a DRE está aberta.`;
+  return null;
+}
+
 export const horaValida = (hora: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(hora);
 
 export function outroMes(mes: string, passo: number) {
@@ -35,12 +58,12 @@ const minutos = (hora: string) => Number(hora.slice(0, 2)) * 60 + Number(hora.sl
 const redondo = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
- * Faixa de horas do dia (7h às 22h, ampliada se alguma reserva sair dela) e a posição de cada
+ * Faixa de horas do dia (7h às 18h, o horário da DRE, ampliada se alguma reserva antiga sair dela) e a posição de cada
  * reserva em porcentagem, para desenhar a linha do tempo do auditório.
  */
 export function linhaDoTempo(reservas: { inicio: string; fim: string }[]) {
   const inicio = Math.min(7, ...reservas.map((r) => Math.floor(minutos(r.inicio) / 60)));
-  const fim = Math.max(22, ...reservas.map((r) => Math.ceil(minutos(r.fim) / 60)));
+  const fim = Math.max(18, ...reservas.map((r) => Math.ceil(minutos(r.fim) / 60)));
   const total = (fim - inicio) * 60;
   const marcas: number[] = [];
   for (let h = inicio; h < fim; h += 3) marcas.push(h);

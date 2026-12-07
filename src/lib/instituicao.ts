@@ -12,7 +12,8 @@ export const instituicao = {
   /** O mesmo telefone no formato internacional (Brasil, DDD 11), usado nos dados estruturados. */
   telefoneInternacional: /^\d{4}-\d{4}$/.test(TRONCO) ? `+55 11 ${TRONCO}` : "",
   endereco: "",
-  horario: "",
+  /** Informado pela DRE em 07/12/2026. */
+  horario: "Segunda a sexta, das 7h às 18h",
   email: "",
   suporte: {
     /** E-mail da equipe de TIC. */

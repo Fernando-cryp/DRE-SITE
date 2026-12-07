@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { diaVizinho, linhaDoTempo } from "../src/modules/auditorio/calendario.ts";
 import { historico } from "../src/modules/auditorio/servico.ts";
 
-test("linha do tempo: das 7h às 22h, com a posição de cada reserva", () => {
+test("linha do tempo: das 7h às 18h (horário da DRE), com a posição de cada reserva", () => {
   const l = linhaDoTempo([{ inicio: "08:00", fim: "10:30" }, { inicio: "14:00", fim: "15:00" }]);
-  assert.deepEqual([l.inicio, l.fim], [7, 22]);
-  assert.deepEqual(l.marcas, [7, 10, 13, 16, 19, 22]);
-  // 15 horas = 900 minutos: 08:00 começa em 60/900; 2h30 ocupa 150/900.
-  assert.deepEqual(l.blocos[0], { esquerda: 6.667, largura: 16.667 });
-  assert.deepEqual(l.blocos[1], { esquerda: 46.667, largura: 6.667 });
+  assert.deepEqual([l.inicio, l.fim], [7, 18]);
+  assert.deepEqual(l.marcas, [7, 10, 13, 16, 18]);
+  // 11 horas = 660 minutos: 08:00 começa em 60/660; 2h30 ocupa 150/660.
+  assert.deepEqual(l.blocos[0], { esquerda: 9.091, largura: 22.727 });
+  assert.deepEqual(l.blocos[1], { esquerda: 63.636, largura: 9.091 });
 });
 
 test("linha do tempo: amplia a faixa para reservas fora do horário comum", () => {
@@ -18,7 +18,7 @@ test("linha do tempo: amplia a faixa para reservas fora do horário comum", () =
   assert.equal(l.blocos[0]!.esquerda, 2.778);
   assert.equal(l.blocos[1]!.esquerda + l.blocos[1]!.largura <= 100, true);
   assert.equal(l.marcas.at(-1), 24, "a última hora sempre tem rótulo");
-  assert.deepEqual(linhaDoTempo([{ inicio: "06:00", fim: "08:00" }]).marcas, [6, 9, 12, 15, 18, 21, 22]);
+  assert.deepEqual(linhaDoTempo([{ inicio: "06:00", fim: "08:00" }]).marcas, [6, 9, 12, 15, 18]);
 });
 
 test("setas do calendário: dia vizinho dentro do mês", () => {

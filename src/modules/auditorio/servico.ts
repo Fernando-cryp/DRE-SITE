@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { ErroDeUso, sim, type Consulta, type Usuario } from "../usuarios/servico.ts";
-import { dataValida, horaValida } from "./calendario.ts";
+import { dataValida, foraDoFuncionamento, horaValida } from "./calendario.ts";
 
 export type Status = "pendente" | "confirmado" | "recusado" | "cancelado";
 export type Reserva = {
@@ -34,6 +34,8 @@ export async function solicitar(q: Consulta, usuario: Usuario, p: Pedido) {
   const { data, inicio, fim } = p;
   if (!dataValida(data) || !horaValida(inicio) || !horaValida(fim)) throw new ErroDeUso("Informe data, início e fim.");
   if (fim <= inicio) throw new ErroDeUso("O horário final deve ser depois do inicial.");
+  const fora = foraDoFuncionamento(data, inicio, fim);
+  if (fora) throw new ErroDeUso(fora);
   const [momento] = await q(`SELECT ($1::date + $2::time) > ${AGORA_SP} AS futuro`, [data, inicio]);
   if (!sim(momento!.futuro)) throw new ErroDeUso("Escolha um horário que ainda não passou.");
 
