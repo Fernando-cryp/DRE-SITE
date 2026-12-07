@@ -371,3 +371,10 @@ Horário informado pela DRE: **segunda a sexta, das 7h às 18h; sábado e doming
 - **Validação:** pedidos no sábado ou domingo, ou fora das 7h às 18h, são recusados com mensagem clara. Os campos de hora têm `min`/`max`. Reservas já existentes não foram alteradas.
 - O rodapé (Atendimento) passou a mostrar "Segunda a sexta, das 7h às 18h" (`instituicao.horario`).
 - Testes: 62/62, com novos casos de dia útil, horário e recusa de pedido. Typecheck e build ok. Playwright no build de produção, PC e celular, sem erros e sem rolagem lateral.
+
+## Início: cartões de "Tutoriais por assunto" (07/12/2026)
+
+- As caixas (E-mail institucional, Impressoras, Rede e internet, Sistemas da SME) agora têm o mesmo tamanho e ocupam a linha inteira: 4 por linha no PC, 2 no tablet e 1 no celular. Antes, tinham alturas diferentes e deixavam um vazio à direita.
+- Cada caixa traz o ícone num quadrado azul-claro, como nos Serviços, e embaixo do nome a quantidade real de tutoriais publicados ("3 tutoriais" ou "Nenhum tutorial ainda"). A contagem vem de `assuntosComContagem` (`src/modules/tutoriais/servico.ts`), uma consulta só, sem mudança no banco.
+- Ao passar o mouse, a borda fica azul e o fundo azul-claro.
+- Verificado com Playwright no build de produção, em PC, tablet e celular: alturas iguais, sem rolagem lateral e sem erros. Testes 62/62 e typecheck ok.

@@ -12,7 +12,7 @@ import { usuarioAtual } from "@/lib/sessao";
 import { hoje } from "@/modules/auditorio/calendario";
 import { reservasDoMes } from "@/modules/auditorio/servico";
 import { pagina as paginaDeNoticias, podePublicar } from "@/modules/noticias/servico";
-import { contagem as contagemDeTutoriais, listarAssuntos } from "@/modules/tutoriais/servico";
+import { assuntosComContagem, contagem as contagemDeTutoriais } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: { absolute: `Portal ${instituicao.sigla}` }, alternates: { canonical: "/" } };
@@ -31,7 +31,7 @@ export default async function Inicio() {
   const dia = hoje();
   const [noticias, assuntos, tutoriais, reservas, usuario] = await Promise.all([
     seguro("notícias", paginaDeNoticias(consulta, { porPagina: 5 })),
-    seguro("assuntos", listarAssuntos(consulta)),
+    seguro("assuntos", assuntosComContagem(consulta)),
     seguro("tutoriais", contagemDeTutoriais(consulta)),
     seguro("reservas", reservasDoMes(consulta, dia.slice(0, 7))),
     usuarioAtual(),
@@ -167,7 +167,13 @@ export default async function Inicio() {
           </div>
           <ul className="assuntos-grade">
             {assuntos.map((a) => (
-              <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`}><Icone nome={iconeDoAssunto(a.nome)} />{a.nome}</Link></li>
+              <li key={a.id}>
+                <Link href={`/tutoriais?assunto=${a.id}`} className="assunto-cartao">
+                  <span className="assunto-icone"><Icone nome={iconeDoAssunto(a.nome)} /></span>
+                  <span className="assunto-nome">{a.nome}</span>
+                  <span className="assunto-qtd">{a.tutoriais === 0 ? "Nenhum tutorial ainda" : `${a.tutoriais} ${a.tutoriais === 1 ? "tutorial" : "tutoriais"}`}</span>
+                </Link>
+              </li>
             ))}
           </ul>
         </section>

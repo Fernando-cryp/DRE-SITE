@@ -32,10 +32,19 @@
 /* Serviços em duas colunas quando ocupam a largura toda (sem notícias publicadas) */
 .secao > section > .servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
 /* Assuntos: blocos com a barra do azul da placa à esquerda */
-.assuntos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .75rem; margin-top: 1.25rem; }
-.assuntos-grade a { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .85rem 1.1rem; border: 1px solid var(--borda); border-left: 4px solid var(--azul); border-radius: var(--raio); color: var(--azul-900); font-weight: 600; text-decoration: none; }
-.assuntos-grade a:hover { background: var(--azul-50); text-decoration: underline; }
-.assuntos-grade .icone { color: var(--azul); }
+/* Tutoriais por assunto: cartões do mesmo tamanho, que ocupam a linha toda (4, 2 ou 1 por linha, conforme a tela) */
+.assuntos-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.25rem; }
+@media (min-width: 36rem) { .assuntos-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .assuntos-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.assuntos-grade li { display: flex; }
+.assunto-cartao { flex: 1; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: .9rem; row-gap: .1rem; padding: 1.1rem 1.15rem; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio); text-decoration: none; transition: border-color 150ms ease, background-color 150ms ease; }
+.assunto-cartao:hover { border-color: var(--azul); background: var(--azul-50); }
+.assunto-icone { grid-row: span 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--raio-p); background: var(--azul-100); color: var(--azul); }
+.assunto-nome { align-self: end; color: var(--azul-900); font-weight: 650; font-size: 1.05rem; line-height: 1.25; }
+.assunto-cartao:hover .assunto-nome { text-decoration: underline; }
+.assunto-qtd { align-self: start; color: var(--texto-suave); font-size: .9rem; font-variant-numeric: lining-nums proportional-nums; }
+@media (max-width: 30rem) { .assuntos-grade { gap: .6rem; } .assunto-cartao { padding: .85rem 1rem; } }
+@media (prefers-reduced-motion: reduce) { .assunto-cartao { transition: none; } }
 
 .colunas-inicio { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: start; }
 

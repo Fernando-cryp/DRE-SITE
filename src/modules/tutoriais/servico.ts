@@ -32,6 +32,15 @@ export async function listarAssuntos(q: Consulta, opcoes: { comPublicados?: bool
   return linhas.map((l) => ({ id: Number(l.id), nome: String(l.nome) }));
 }
 
+/** Assuntos com quantos tutoriais publicados cada um tem (para os cartões do Início). */
+export async function assuntosComContagem(q: Consulta) {
+  const linhas = await q(
+    `SELECT a.id, a.nome, count(t.id) FILTER (WHERE t.publicado) AS tutoriais
+     FROM assuntos a LEFT JOIN tutoriais t ON t.assunto_id = a.id GROUP BY a.id, a.nome ORDER BY a.nome`,
+  );
+  return linhas.map((l) => ({ id: Number(l.id), nome: String(l.nome), tutoriais: Number(l.tutoriais) }));
+}
+
 export async function criarAssunto(q: Consulta, nome: string) {
   const limpo = nome.trim().slice(0, 60);
   if (!limpo) throw new ErroDeUso("Informe o nome do assunto.");
