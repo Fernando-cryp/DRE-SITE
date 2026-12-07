@@ -37,7 +37,7 @@
 
 /* Visão geral */
 .pendencias { display: grid; gap: .6rem; margin-bottom: 1.5rem; }
-.pendencia { display: flex; align-items: center; gap: .75rem; padding: .85rem 1.1rem; border-radius: var(--raio); background: var(--amarelo-claro); border: 1px solid #f3dc9c; color: #4a3500; font-weight: 600; text-decoration: none; }
+.pendencia { display: flex; align-items: center; gap: .75rem; padding: .85rem 1.1rem; border-radius: var(--raio); background: var(--amarelo-claro); border: 1px solid #efd970; color: #3d3200; font-weight: 600; text-decoration: none; }
 .pendencia span { flex: 1; }
 .pendencia .icone { color: var(--amarelo-texto); }
 .pendencia:hover { border-color: var(--amarelo); }
@@ -67,7 +67,8 @@
 
 /* Telas de acesso */
 .acesso { display: grid; place-items: center; padding: clamp(1.5rem, 5vw, 3.5rem) 1rem; background: linear-gradient(180deg, var(--azul-50), var(--branco) 70%); }
-.acesso-cartao { width: min(28rem, 100%); display: grid; gap: .85rem; padding: clamp(1.5rem, 4vw, 2.25rem); background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-3); }
+.acesso-cartao { width: min(28rem, 100%); display: grid; gap: .85rem; padding: clamp(1.5rem, 4vw, 2.25rem); background: var(--branco); border: 1px solid var(--borda); border-top: 4px solid var(--azul-900); border-radius: var(--raio); }
+.acesso-logo { justify-self: center; width: 150px; height: auto; }
 .acesso-cartao h1 { font-size: 1.65rem; }
 .acesso-cartao .ajuda { margin: 0; }
 .acesso-cartao .formulario > button[type="submit"] { justify-self: stretch; }

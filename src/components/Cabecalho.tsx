@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { logos } from "@/lib/logos";
 import { acaoSair } from "@/modules/usuarios/acoes";
-import logo from "../../public/logo-prefeitura-sp.png";
-import { Icone, type NomeIcone } from "./Icones";
+import { Icone } from "./Icones";
 
 export type UsuarioTopo = { nome: string; gestao: boolean } | null;
 
-const itens: { href: string; rotulo: string; icone?: NomeIcone }[] = [
+const itens = [
   { href: "/", rotulo: "Início" },
   { href: "/noticias", rotulo: "Notícias" },
   { href: "/tutoriais", rotulo: "Tutoriais" },
@@ -20,7 +20,12 @@ const itens: { href: string; rotulo: string; icone?: NomeIcone }[] = [
   { href: "/suporte", rotulo: "Suporte" },
 ];
 
-export function Cabecalho({ usuario, orgao, sigla }: { usuario: UsuarioTopo; orgao: string; sigla: string }) {
+/**
+ * Cabeçalho conforme o Manual de Identidade Visual 2025: o logotipo oficial da Prefeitura, com a margem
+ * de preservação (altura do "S"), e o nome da DRE como texto do site, afastado do logo (não é uma assinatura
+ * de secretaria, que o manual reserva ao uso interno). O menu fica numa faixa no azul institucional.
+ */
+export function Cabecalho({ usuario, sigla }: { usuario: UsuarioTopo; sigla: string }) {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   const botao = useRef<HTMLButtonElement>(null);
@@ -51,37 +56,33 @@ export function Cabecalho({ usuario, orgao, sigla }: { usuario: UsuarioTopo; org
   return (
     <header className="topo">
       <a href="#conteudo" className="pular">Ir para o conteúdo</a>
-      <div className="topo-barra">
-        <div className="faixa topo-barra-linha">
-          <span className="topo-orgao">{orgao}</span>
-          <div className="topo-conta">
-            {usuario ? (
-              <>
-                <span className="topo-usuario" title={usuario.nome}>{usuario.nome}</span>
-                {usuario.gestao && (
-                  <Link href="/admin" aria-current={ativo("/admin") ? "page" : undefined}><Icone nome="painel" />Gestão</Link>
-                )}
-                <form action={acaoSair}>
-                  <button type="submit"><Icone nome="sair" />Sair</button>
-                </form>
-              </>
-            ) : (
-              <Link href="/entrar"><Icone nome="entrar" />Entrar</Link>
-            )}
-          </div>
-        </div>
-      </div>
-
       <div className="faixa topo-principal">
-        {/* O nome lido pelo leitor de tela começa pelo texto visível (WCAG 2.5.3). */}
+        {/* Um só link para o início; o nome lido começa pelo texto do logo (WCAG 2.5.3). */}
         <Link href="/" className="marca" onClick={fechar}>
-          <Image src={logo} alt="" className="marca-logo" priority sizes="160px" />
+          <span className="marca-logo"><Image src={logos.horizontalFundoClaro} alt="Prefeitura de São Paulo" priority sizes="(max-width: 40rem) 164px, 220px" /></span>
           <span className="marca-texto">
             <strong>{sigla}</strong>
             <small>Diretoria Regional de Educação</small>
             <span className="oculto"> (página inicial)</span>
           </span>
         </Link>
+
+        <div className="topo-conta">
+          <Link href="/busca" className="topo-acao" aria-current={ativo("/busca") ? "page" : undefined}><Icone nome="lupa" />Buscar</Link>
+          {usuario ? (
+            <>
+              <span className="topo-usuario" title={usuario.nome}>{usuario.nome}</span>
+              {usuario.gestao && (
+                <Link href="/admin" className="topo-acao" aria-current={ativo("/admin") ? "page" : undefined}><Icone nome="painel" />Gestão</Link>
+              )}
+              <form action={acaoSair}>
+                <button type="submit" className="topo-acao"><Icone nome="sair" />Sair</button>
+              </form>
+            </>
+          ) : (
+            <Link href="/entrar" className="topo-acao" aria-current={ativo("/entrar") ? "page" : undefined}><Icone nome="entrar" />Entrar</Link>
+          )}
+        </div>
 
         <button
           ref={botao} type="button" className="menu-botao"
@@ -92,17 +93,20 @@ export function Cabecalho({ usuario, orgao, sigla }: { usuario: UsuarioTopo; org
           <span className="menu-rotulo">{aberto ? "Fechar" : "Menu"}</span>
           <span className="oculto">{aberto ? " o menu" : " de navegação"}</span>
         </button>
+      </div>
 
-        <nav id="menu-principal" ref={menu} aria-label="Principal" className={aberto ? "menu aberto" : "menu"}>
-          {itens.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={ativo(item.href) ? "page" : undefined} onClick={fechar}>
-              {item.rotulo}
-            </Link>
-          ))}
-          <Link href="/busca" className="menu-busca" aria-current={ativo("/busca") ? "page" : undefined} onClick={fechar}>
-            <Icone nome="lupa" /><span>Buscar</span>
-          </Link>
+      <nav id="menu-principal" ref={menu} aria-label="Principal" className={aberto ? "menu aberto" : "menu"}>
+        <div className="faixa menu-linha">
+          <ul className="menu-itens">
+            {itens.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} aria-current={ativo(item.href) ? "page" : undefined} onClick={fechar}>{item.rotulo}</Link>
+              </li>
+            ))}
+          </ul>
+          {/* Só no celular: a busca e a conta, que no computador ficam ao lado do logo. */}
           <div className="menu-conta">
+            <Link href="/busca" onClick={fechar}><Icone nome="lupa" />Buscar no portal</Link>
             {usuario ? (
               <>
                 {usuario.gestao && <Link href="/admin" onClick={fechar}><Icone nome="painel" />Gestão do portal</Link>}
@@ -115,8 +119,8 @@ export function Cabecalho({ usuario, orgao, sigla }: { usuario: UsuarioTopo; org
               </>
             )}
           </div>
-        </nav>
-      </div>
+        </div>
+      </nav>
     </header>
   );
 }

@@ -75,7 +75,7 @@ function comPoliticaDePagina(pedido: NextRequest, https: boolean) {
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|logo-prefeitura-sp.png|fotos/).*)",
+      source: "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|logo-prefeitura-sp.png|logos/|fotos/).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

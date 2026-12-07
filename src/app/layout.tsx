@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Public_Sans } from "next/font/google";
+import { Work_Sans } from "next/font/google";
 import { Cabecalho } from "@/components/Cabecalho";
 import { Rodape } from "@/components/Rodape";
 import { config } from "@/lib/config";
@@ -15,8 +15,9 @@ import "./estilos/05-responsivo.css";
 import "./estilos/06-gestao.css";
 import "./estilos/07-impressao.css";
 
-// Public Sans: fonte criada para serviços públicos digitais, legível em tela e em textos longos.
-const fonte = Public_Sans({ subsets: ["latin"], variable: "--fonte", display: "swap" });
+// Work Sans: a fonte em que o Manual de Identidade Visual 2025 da Prefeitura é diagramado.
+// As fontes do logotipo (Franklin Gothic, Bengasi, Futura) são exclusivas dele e não são usadas em texto.
+const fonte = Work_Sans({ subsets: ["latin"], variable: "--fonte", display: "swap" });
 
 const descricao = "Notícias da DRE, tutoriais de TIC, ramais dos setores e reserva do auditório da Diretoria Regional de Educação Pirituba/Jaraguá.";
 
@@ -34,7 +35,7 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#0a2748", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#17375f", colorScheme: "light" };
 
 export default async function Layout({ children }: { children: ReactNode }) {
   const usuario = await usuarioAtual();
@@ -44,7 +45,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body>
         <Cabecalho
           usuario={usuario && { nome: usuario.nome, gestao }}
-          orgao={instituicao.vinculo} sigla={instituicao.sigla}
+          sigla={instituicao.sigla}
         />
         <main id="conteudo" tabIndex={-1}>{children}</main>
         <Rodape logado={Boolean(usuario)} gestao={gestao} />

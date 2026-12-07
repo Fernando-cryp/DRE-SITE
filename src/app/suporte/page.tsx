@@ -19,14 +19,20 @@ export default async function Suporte() {
   const temCanais = Boolean(suporte.email || suporte.chamados || suporte.horario);
   return (
     <>
-      <Titulo titulo="Central de suporte" texto="Comece pelo assunto do problema. Muitos casos já têm um tutorial com a solução." />
+      <Titulo
+        titulo="Central de suporte"
+        texto="Comece pelo assunto do problema. Muitos casos já têm um tutorial com a solução."
+        acao={<>
+          <p><strong>Sabe o nome do problema?</strong> Procure direto nos tutoriais.</p>
+          <Link href="/tutoriais" className="botao"><Icone nome="lupa" />Pesquisar tutoriais</Link>
+        </>}
+      />
       <div className="faixa secao">
         <h2 className="oculto">Assuntos</h2>
         <ul className="temas">
           {assuntos.map((a) => (
             <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`} className="tema"><Icone nome={iconeDoAssunto(a.nome)} />{a.nome}</Link></li>
           ))}
-          <li><Link href="/tutoriais" className="tema"><Icone nome="lupa" />Pesquisar tutoriais</Link></li>
         </ul>
 
         <div className="colunas colunas-iguais">

@@ -2,11 +2,13 @@
 @media print {
   @page { margin: 1.5cm; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .pular, .topo-barra, .menu, .menu-botao, .rodape, .trilha,
+  .pular, .topo-conta, .menu, .menu-botao, .rodape, .trilha, .placa-traco, .placa-acao,
   form[role="search"], .acoes-editor, .compartilhar, .botao, button, .video, .filtros, .paginacao,
   .relacionadas, .manual, .voltar { display: none !important; }
   .topo { position: static; border: 0; box-shadow: none; }
-  .cabecalho-pagina { background: none; border: 0; padding: .5cm 0; }
+  .cabecalho-pagina { background: none; color: #000; border: 0; }
+  .cabecalho-pagina p, .cabecalho-pagina h1 { color: #000; }
+  .placa-linha { display: block; padding: .5cm 0; }
   .faixa { max-width: none; padding-inline: 0; }
   .secao { padding-block: 0; }
   a { color: #000; text-decoration: none; }

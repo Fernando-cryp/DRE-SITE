@@ -1,0 +1,214 @@
+/* Prévia da Fase 4: identidade conforme o Manual de Identidade Visual 2025 da Prefeitura de São Paulo.
+   Cores do manual (p. 21); tons derivados só onde o contraste de texto exige (anotados). */
+:root {
+  /* Oficiais */
+  --azul-institucional: #17375f; /* Pantone 654 C: "cor padrão de fundo institucional" */
+  --azul-placa: #006ea6;         /* Pantone 3005 C: fundo da placa de identificação; links e botões (5,6:1) */
+  --verde: #009640;              /* Pantone 347 C: só em marcas sem texto (pontos, barras) */
+  --amarelo: #ffd500;            /* Pantone 108 C: "hoje" e avisos, sempre com texto preto */
+  --vermelho: #e30613;           /* Pantone 485 C: só erros (4,9:1 sobre branco) */
+  --cinza: #dadada;              /* Cool Gray 2 C: linhas */
+  --preto: #1d1d1b;              /* Process Black C: texto */
+  /* Derivados para contraste e superfícies */
+  --verde-texto: #00753a;        /* verde do brasão escurecido: 5,8:1, para texto e selos */
+  --azul-escuro: #0f2742;        /* azul institucional mais fundo: hover de botões e faixa do rodapé-base */
+  --azul-claro: #e8eff6;         /* fundo suave derivado do azul institucional */
+  --nevoa: #f4f5f6;              /* cinza claríssimo derivado do Cool Gray 2 */
+  --texto-suave: #50504e;        /* 8:1 sobre branco */
+  --branco: #fff;
+
+  --fonte: "Work Sans", "Segoe UI", system-ui, sans-serif;
+  --raio: 4px;
+  --largura: 76rem;
+  /* Escala tipográfica 1,25 */
+  --t-1: .875rem; --t0: 1.0625rem; --t1: 1.3rem; --t2: 1.65rem; --t3: 2.05rem; --t4: 2.6rem; --t5: 3.2rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+body { font: 400 var(--t0)/1.6 var(--fonte); color: var(--preto); background: var(--branco); -webkit-font-smoothing: antialiased; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--azul-placa); text-underline-offset: .18em; }
+a:hover { color: var(--azul-institucional); }
+:focus-visible { outline: 3px solid var(--azul-placa); outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.15; text-wrap: balance; letter-spacing: -.01em; color: var(--azul-institucional); }
+h1 { font-size: var(--t4); font-weight: 700; }
+h2 { font-size: var(--t2); font-weight: 700; }
+h3 { font-size: var(--t1); font-weight: 600; }
+ul { padding: 0; list-style: none; }
+.num { font-variant-numeric: lining-nums; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.faixa { width: min(100% - 2.5rem, var(--largura)); margin-inline: auto; }
+.icone { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Aviso de prévia (faixa amarela, como os avisos do manual) */
+.aviso-previa { background: var(--amarelo); color: var(--preto); font-size: var(--t-1); font-weight: 500; padding: .45rem 0; }
+.aviso-previa a { color: var(--preto); }
+
+/* ---------- Cabeçalho: logo oficial com margem de preservação; nome da DRE como título do site ---------- */
+.topo { background: var(--branco); border-bottom: 1px solid var(--cinza); }
+.topo-linha { display: flex; align-items: center; gap: 2.5rem; min-height: 6.25rem; }
+/* Margem de preservação = altura do "S" de SÃO PAULO (≈ 18% da altura do logo). Nada encosta nela. */
+.logo-oficial { padding: .7rem; margin: -.7rem; flex: none; }
+.logo-oficial img { width: 172px; height: auto; }
+.site-nome { display: grid; line-height: 1.2; text-decoration: none; color: var(--azul-institucional); }
+.site-nome strong { font-size: 1.3rem; font-weight: 700; }
+.site-nome span { font-size: var(--t-1); color: var(--texto-suave); font-weight: 500; }
+.topo-acoes { margin-left: auto; display: flex; gap: .5rem; align-items: center; }
+.botao, .botao-linha { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .55rem 1.1rem; border-radius: var(--raio);
+  font: 600 var(--t0)/1.2 var(--fonte); text-decoration: none; cursor: pointer; border: 2px solid var(--azul-placa); }
+.botao { background: var(--azul-placa); color: var(--branco); }
+.botao:hover { background: var(--azul-institucional); border-color: var(--azul-institucional); color: var(--branco); }
+.botao-linha { background: transparent; color: var(--azul-placa); }
+.botao-linha:hover { background: var(--azul-claro); }
+.botao-branco { background: var(--branco); color: var(--azul-institucional); border-color: var(--branco); }
+.botao-branco:hover { background: var(--azul-claro); border-color: var(--azul-claro); color: var(--azul-institucional); }
+
+/* Menu na faixa azul institucional: o mesmo azul das faixas do manual */
+.menu { background: var(--azul-institucional); border-bottom: 1px solid rgb(255 255 255 / .2); }
+.menu ul { display: flex; flex-wrap: wrap; }
+.menu a { display: block; padding: .85rem 1.1rem; color: var(--branco); text-decoration: none; font-weight: 500; border-bottom: 4px solid transparent; }
+.menu li:first-child a { padding-left: 0; }
+.menu a:hover { background: rgb(255 255 255 / .08); color: var(--branco); }
+.menu a[aria-current="page"] { border-bottom-color: var(--branco); font-weight: 700; }
+.botao-menu { display: none; }
+
+/* ---------- A placa: título, traço branco vertical e a ação da página (manual p. 37) ---------- */
+.placa { background: var(--azul-institucional); color: var(--branco); }
+.placa-linha { display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr); gap: 2.75rem; align-items: center; padding-block: 3.25rem; }
+.placa-traco { width: 3px; align-self: stretch; background: var(--branco); border-radius: 2px; }
+.placa h1 { color: var(--branco); }
+.placa p { color: #dfe7f0; font-size: var(--t1); line-height: 1.45; margin-top: .75rem; max-width: 34ch; }
+.placa .trilha { font-size: var(--t-1); color: #dfe7f0; margin-bottom: 1rem; }
+.placa .trilha a { color: var(--branco); }
+.placa-acao { display: grid; gap: .75rem; justify-items: start; }
+.placa-acao .rotulo { font-weight: 600; color: var(--branco); font-size: var(--t0); }
+.placa-acao p { font-size: var(--t0); margin: 0; }
+.placa-interna .placa-linha { padding-block: 2.5rem; }
+.placa-interna h1 { font-size: var(--t3); }
+
+/* Busca dentro da placa */
+.busca { display: grid; gap: .6rem; width: 100%; }
+.busca label { font-weight: 600; }
+.busca-campo { display: flex; background: var(--branco); border-radius: var(--raio); padding: .3rem; }
+.busca-campo input { flex: 1; min-width: 0; border: 0; font: inherit; padding: .55rem .8rem; color: var(--preto); background: transparent; }
+.busca-campo input:focus { outline: none; }
+.busca-campo:focus-within { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+
+/* ---------- Faixa Hoje na DRE ---------- */
+.hoje { border-bottom: 1px solid var(--cinza); background: var(--nevoa); }
+.hoje-linha { display: grid; grid-template-columns: auto 1fr auto; }
+.hoje-item { display: grid; gap: .15rem; padding: 1.1rem 2rem 1.1rem 0; }
+.hoje-item + .hoje-item { padding-left: 2rem; border-left: 1px solid var(--cinza); }
+.hoje-rotulo { font-size: var(--t-1); color: var(--texto-suave); font-weight: 500; }
+.hoje-data { display: flex; align-items: center; gap: .6rem; font-size: var(--t1); font-weight: 600; color: var(--azul-institucional); }
+.hoje-data::before { content: ""; width: .8rem; height: .8rem; background: var(--amarelo); border-radius: 2px; }
+.hoje-valor { font-size: var(--t1); font-weight: 600; display: flex; align-items: center; gap: .55rem; }
+.ponto { width: .65rem; height: .65rem; border-radius: 50%; background: var(--verde); flex: none; }
+.hoje-tel { font-size: var(--t3); font-weight: 700; color: var(--azul-institucional); line-height: 1; }
+
+/* ---------- Seções ---------- */
+.secao { padding-block: 3.5rem; }
+.secao-cabeca { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: .75rem; border-bottom: 3px solid var(--azul-institucional); margin-bottom: .5rem; }
+.servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+.servicos a { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--cinza); text-decoration: none; color: var(--preto); }
+.servicos .servico-icone { grid-row: span 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--raio); background: var(--azul-claro); color: var(--azul-institucional); }
+.servicos h3 { color: var(--azul-placa); }
+.servicos a:hover h3 { text-decoration: underline; }
+.servicos p { color: var(--texto-suave); }
+.servicos strong { color: var(--preto); font-weight: 600; }
+.assuntos { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+.assuntos a { display: flex; align-items: center; gap: .75rem; padding: 1rem 1.1rem; border: 1px solid var(--cinza); border-left: 4px solid var(--azul-placa); border-radius: var(--raio); text-decoration: none; color: var(--azul-institucional); font-weight: 600; }
+.assuntos a:hover { background: var(--azul-claro); }
+
+/* ---------- Auditório ---------- */
+.agenda { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 3rem; align-items: start; }
+.mes { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 1rem; }
+.mes h2 { font-size: var(--t2); }
+.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--cinza); border-left: 1px solid var(--cinza); }
+.calendario > * { border-right: 1px solid var(--cinza); border-bottom: 1px solid var(--cinza); }
+.cal-semana { font-size: var(--t-1); font-weight: 600; color: var(--texto-suave); padding: .5rem .6rem; background: var(--nevoa); }
+.cal-dia { min-height: 4rem; padding: .5rem .6rem; text-decoration: none; color: var(--preto); font-weight: 500; font-size: 1.05rem; display: flex; flex-direction: column; gap: .3rem; align-items: flex-start; }
+.cal-dia:hover { background: var(--azul-claro); }
+.cal-dia.passado { color: #6b6b69; background: var(--nevoa); }
+.cal-dia.hoje { box-shadow: inset 0 4px 0 var(--amarelo); font-weight: 700; }
+.cal-dia[aria-current="date"] { background: var(--azul-institucional); color: var(--branco); }
+.cal-dia small { background: var(--verde-texto); color: var(--branco); font-size: .75rem; font-weight: 700; border-radius: 99px; padding: 0 .5rem; }
+.legenda { font-size: var(--t-1); color: var(--texto-suave); margin-top: .75rem; }
+.painel { border: 1px solid var(--cinza); border-top: 4px solid var(--azul-placa); border-radius: var(--raio); padding: 1.5rem; display: grid; gap: .9rem; }
+.painel h2 { font-size: var(--t1); }
+.dia h2 { font-size: var(--t1); margin: 2.25rem 0 .5rem; }
+
+/* ---------- Manuais ---------- */
+.manuais li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--cinza); }
+.manuais h2 { font-size: var(--t1); }
+.manuais p { color: var(--texto-suave); margin-top: .25rem; }
+.manuais .acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.selo-exemplo { display: inline-block; background: var(--amarelo); color: var(--preto); font-size: .75rem; font-weight: 600; padding: .05rem .45rem; border-radius: 2px; vertical-align: middle; margin-left: .4rem; }
+
+/* ---------- Entrar: logo vertical (manual p. 8), em fundo claro ---------- */
+.acesso { background: var(--nevoa); padding-block: 4rem; }
+.acesso-cartao { width: min(100%, 27rem); margin-inline: auto; background: var(--branco); border: 1px solid var(--cinza); border-top: 4px solid var(--azul-institucional); border-radius: var(--raio); padding: 2.25rem; display: grid; gap: 1rem; }
+.acesso-logo { justify-self: center; width: 10rem; height: 9rem; border: 2px dashed var(--cinza); display: grid; place-items: center; text-align: center; font-size: .8rem; color: var(--texto-suave); padding: .5rem; }
+.acesso-cartao h1 { font-size: var(--t2); text-align: center; }
+.campo { display: grid; gap: .35rem; font-weight: 600; }
+.campo input { font: inherit; padding: .65rem .8rem; border: 1px solid #8c8c8a; border-radius: var(--raio); }
+.acesso-cartao .botao { justify-content: center; }
+.acesso-cartao p { font-size: var(--t-1); color: var(--texto-suave); }
+
+/* ---------- Rodapé na faixa institucional, com o logo oficial para fundo escuro ---------- */
+.rodape { background: var(--azul-institucional); color: #dfe7f0; margin-top: 0; }
+.rodape-linha { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 3rem; padding-block: 3rem; }
+.logo-escuro { width: 190px; min-height: 76px; border: 2px dashed rgb(255 255 255 / .45); display: grid; place-items: center; font-size: .72rem; text-align: center; line-height: 1.25; padding: .3rem; margin-bottom: 1.25rem; }
+.rodape strong { color: var(--branco); }
+.rodape h2 { color: var(--branco); font-size: var(--t0); font-weight: 600; margin-bottom: .6rem; }
+.rodape a { color: var(--branco); }
+.rodape ul { columns: 2; column-gap: 1.5rem; }
+.rodape li { padding-block: .2rem; }
+.rodape-tel { font-size: var(--t2); font-weight: 700; color: var(--branco); }
+.rodape-base { background: var(--azul-escuro); font-size: var(--t-1); }
+.rodape-base .faixa { display: flex; justify-content: space-between; gap: 1rem; padding-block: .9rem; flex-wrap: wrap; }
+
+/* ---------- Página da proposta ---------- */
+.paleta { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+.cor div { height: 4.5rem; border-radius: var(--raio); border: 1px solid var(--cinza); }
+.cor p { font-size: var(--t-1); margin-top: .5rem; color: var(--texto-suave); }
+.cor strong { color: var(--preto); display: block; }
+.comparacao { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1.25rem; }
+.comparacao figure { border: 1px solid var(--cinza); border-radius: var(--raio); overflow: hidden; }
+.comparacao figcaption { font-size: var(--t-1); font-weight: 600; padding: .45rem .8rem; border-bottom: 1px solid var(--cinza); background: var(--nevoa); }
+.comparacao-cel { grid-template-columns: repeat(2, minmax(0, 16rem)); }
+.lista-decisoes li { padding: .85rem 0; border-bottom: 1px solid var(--cinza); }
+.lista-decisoes strong { color: var(--azul-institucional); }
+.texto { max-width: 68ch; }
+.texto p + p { margin-top: .75rem; }
+
+/* ---------- Tablet e celular ---------- */
+@media (max-width: 64rem) {
+  .placa-linha { grid-template-columns: 1fr; gap: 1.75rem; }
+  .placa-traco { width: 4rem; height: 3px; align-self: start; }
+  .agenda { grid-template-columns: 1fr; }
+  .rodape-linha { grid-template-columns: 1fr 1fr; }
+  .hoje-linha { grid-template-columns: 1fr 1fr; }
+  .hoje-item:last-child { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--cinza); }
+}
+@media (max-width: 48rem) {
+  :root { --t4: 2.1rem; --t3: 1.8rem; --t2: 1.45rem; }
+  .topo-linha { gap: 1rem; min-height: 5rem; }
+  .logo-oficial img { width: 132px; } /* acima do mínimo legível na tela */
+  .site-nome { display: none; }
+  .topo-acoes .botao-linha:not(.botao-menu) { display: none; }
+  .botao-menu { display: inline-flex; }
+  .menu { display: none; }
+  .nome-celular { display: block; background: var(--azul-institucional); color: var(--branco); padding: .6rem 0; font-weight: 600; }
+  .servicos { grid-template-columns: 1fr; }
+  .hoje-linha { grid-template-columns: 1fr; }
+  .hoje-item, .hoje-item + .hoje-item { padding: .9rem 0; border-left: 0; }
+  .hoje-item + .hoje-item { border-top: 1px solid var(--cinza); }
+  .busca-campo { flex-wrap: wrap; }
+  .busca-campo input { flex-basis: 100%; }
+  .busca-campo .botao { width: 100%; justify-content: center; }
+  .rodape-linha { grid-template-columns: 1fr; gap: 2rem; }
+  .comparacao, .comparacao-cel { grid-template-columns: 1fr; }
+  .cal-dia { min-height: 3rem; padding: .35rem; font-size: .95rem; }
+}
+@media (min-width: 48.01rem) { .nome-celular { display: none; } }

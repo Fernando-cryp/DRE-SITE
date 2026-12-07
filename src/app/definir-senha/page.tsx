@@ -1,5 +1,5 @@
 import { FormularioSenha } from "@/components/FormulariosAcesso";
-import { Icone } from "@/components/Icones";
+import { MarcaAcesso } from "@/components/MarcaAcesso";
 
 export const metadata = { title: "Criar senha", robots: { index: false } };
 
@@ -8,7 +8,7 @@ export default async function DefinirSenha({ searchParams }: { searchParams: Pro
   return (
     <div className="acesso">
       <div className="acesso-cartao">
-        <span className="acesso-icone"><Icone nome="cadeado" /></span>
+        <MarcaAcesso />
         <h1>Criar senha do portal</h1>
         {token ? (
           <>

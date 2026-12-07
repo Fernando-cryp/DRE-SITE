@@ -57,24 +57,17 @@ export default async function Inicio() {
         <div className="faixa abertura-linha">
           <div>
             <h1 id="titulo-portal">Portal da {instituicao.sigla}</h1>
-            <p className="abertura-texto">Notícias, tutoriais de TIC, ramais e reserva do auditório em um só lugar.</p>
+            <p className="abertura-texto">Notícias, tutoriais de TIC, manuais, ramais e reserva do auditório em um só lugar.</p>
           </div>
+          {/* Traço branco da placa de identificação (Manual de Identidade Visual, p. 37). */}
+          <span className="placa-traco" aria-hidden="true" />
+          {/* Os assuntos ficam só em "Tutoriais por assunto", mais abaixo, para não aparecerem duas vezes. */}
           <form action="/busca" className="busca busca-grande" role="search" aria-label="Buscar no portal">
             <label htmlFor="busca-geral">O que você procura?</label>
             <div className="busca-campo">
-              <input id="busca-geral" name="q" type="search" placeholder="Notícia, tutorial, setor ou ramal" maxLength={100} />
+              <input id="busca-geral" name="q" type="search" placeholder="Tutorial ou ramal" maxLength={100} />
               <button type="submit"><Icone nome="lupa" />Buscar</button>
             </div>
-            {assuntos && assuntos.length > 0 && (
-              <div className="atalhos">
-                <span id="atalhos-titulo">Assuntos:</span>
-                <ul aria-labelledby="atalhos-titulo">
-                  {assuntos.slice(0, 4).map((a) => (
-                    <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`}>{a.nome}</Link></li>
-                  ))}
-                </ul>
-              </div>
-            )}
           </form>
         </div>
         <HojeNaDre dia={dia} reservasHoje={reservasHoje} ultima={principal} telefone={instituicao.telefone} />
@@ -119,6 +112,13 @@ export default async function Inicio() {
               </Link>
             </li>
             <li>
+              <Link href="/manuais" className="servico">
+                <span className="servico-icone"><Icone nome="janela" /></span>
+                <h3>Manuais</h3>
+                <p>Acesso às ferramentas da DRE, como EOL e SED, com PDF explicativo.</p>
+              </Link>
+            </li>
+            <li>
               <Link href="/ramais" className="servico">
                 <span className="servico-icone"><Icone nome="telefone" /></span>
                 <h3>Ramais</h3>
@@ -144,6 +144,16 @@ export default async function Inicio() {
                 <p>Como pedir ajuda à equipe de TIC e o que informar no pedido.</p>
               </Link>
             </li>
+            {/* Sem notícias publicadas, a seção de notícias não aparece; o serviço leva à página delas. */}
+            {!principal && (
+              <li>
+                <Link href="/noticias" className="servico">
+                  <span className="servico-icone"><Icone nome="jornal" /></span>
+                  <h3>Notícias</h3>
+                  <p>Comunicados e avisos da DRE.</p>
+                </Link>
+              </li>
+            )}
           </ul>
         </section>
       </div>
@@ -154,9 +164,9 @@ export default async function Inicio() {
             <h2 id="titulo-assuntos">Tutoriais por assunto</h2>
             <Link href="/tutoriais">Todos os tutoriais</Link>
           </div>
-          <ul className="chips">
+          <ul className="assuntos-grade">
             {assuntos.map((a) => (
-              <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`} className="chip"><Icone nome={iconeDoAssunto(a.nome)} />{a.nome}</Link></li>
+              <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`}><Icone nome={iconeDoAssunto(a.nome)} />{a.nome}</Link></li>
             ))}
           </ul>
         </section>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
@@ -26,7 +27,14 @@ export default async function Manuais() {
   }
   return (
     <>
-      <Titulo titulo="Manuais" texto="Acesse as ferramentas da DRE e veja os PDFs explicativos. Os links abrem em uma nova aba." />
+      <Titulo
+        titulo="Manuais"
+        texto="Acesse as ferramentas da DRE e veja os PDFs explicativos. Os links abrem em uma nova aba."
+        acao={<>
+          <p><strong>Precisa de ajuda com uma ferramenta?</strong> Veja o PDF explicativo ou fale com a equipe de TIC.</p>
+          <Link href="/suporte" className="botao"><Icone nome="ajuda" />Central de suporte</Link>
+        </>}
+      />
       <div className="faixa secao">
         {podeEditar(usuario) && <AcoesEditor gerenciar={{ href: "/admin/manuais", rotulo: "Gerenciar manuais" }} />}
         {lista === null ? (

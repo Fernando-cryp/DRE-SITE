@@ -262,3 +262,51 @@ novos tokens (bordas, raios e sombras).
 
 **Pendente**: cadastrar os links oficiais do EOL e da SED; conferir com
 uma conta do Gabinete. A caixa de e-mail compartilhada é criada fora do portal; quando existir, basta preencher o campo.
+
+## Fase 4: identidade visual da Prefeitura (proposta e aplicada em 07/12/2026)
+
+Ramo `fase-4-identidade`, criado a partir do commit `b705404` (Fase 3 + pedidos de 07/12).
+
+- **Material analisado**: Manual de Identidade Visual 2025 da Prefeitura (SECOM), copiado para `docs/manual-identidade-visual.pdf`
+  (veio da pasta antiga "DRE SITE"; é idêntico ao de Downloads) e o resumo `docs/IDENTIDADE-VISUAL.md`. Os PDFs ficam fora do Git (18 MB).
+- **Regras que valem para o site**: só o logotipo principal (brasão + "Prefeitura de São Paulo"); logos de secretaria são de uso interno;
+  margem de preservação = altura do "S"; cores oficiais `#17375F`, `#006EA6`, `#009640`, `#FFD500`, `#E30613`, `#DADADA`, `#1D1D1B`;
+  o manual não define fonte para sites (ele próprio usa Work Sans).
+- **Diagnóstico**: cores do portal não são as oficiais; nome da DRE colado ao logo (parece assinatura interna) e sem a margem do "S";
+  logo com 118 px; números do calendário com aparência de máquina de escrever (algarismos tabulares da Public Sans); assuntos repetidos
+  no início; rodapé sem logo e longo no celular; busca cortada no celular.
+- **Proposta**: prévia em `docs/previa-fase-4/index.html` (Início, Auditório, Manuais, Entrar; computador e celular, antes e depois).
+  Elemento marcante: a "placa de identificação" do manual (p. 37) no início e nas páginas internas.
+
+### Aplicado no site (aprovado pelo usuário em 07/12/2026)
+
+Sem mudança em banco, tabelas ou migrações; nenhuma funcionalidade removida. A cópia duplicada `docs/manual-identidade-.pdf` foi apagada a pedido.
+
+- **Cores** (`01-base.css`): os nomes das variáveis continuam os mesmos, mas os valores agora são as cores oficiais (654 C `#17375F` em faixas e placas;
+  3005 C `#006EA6` em links e botões). Tons derivados aparecem só onde o contraste AA exige: verde `#00753A` para texto (o `#009640` fica só
+  no ponto "livre"), vermelho `#B30410` para texto de erro. Os cantos ficaram mais retos (4 px).
+- **Fonte**: Work Sans (a do manual) no lugar da Public Sans; `themeColor` `#17375f`. O calendário e o dia da notícia usam algarismos comuns;
+  tabelas e horários mantêm os tabulares.
+- **Cabeçalho** (`Cabecalho.tsx`, `02-layout.css`, `05-responsivo.css`): saiu a barra "Prefeitura de São Paulo". O logo oficial passou a ter
+  172 px (128 px no celular) e respeita a margem do "S". O nome da DRE ficou afastado do logo, como título do site. Buscar e Entrar
+  (ou usuário, Gestão e Sair) estão à direita. O menu fica numa faixa azul abaixo. No celular e no tablet, o botão Menu abre um painel azul
+  com a busca e a conta.
+- **Placa** (`Titulo.tsx`): o cabeçalho das páginas internas virou a placa do manual (p. 37). Há uma nova propriedade opcional `acao`, que
+  mostra um traço branco e a ação da página: Auditório → "Pedir a sala"; Manuais → "Central de suporte"; Suporte → "Pesquisar tutoriais"
+  (o bloco repetido "Pesquisar tutoriais" saiu da grade de assuntos). No celular, o traço fica horizontal.
+- **Início** (`page.tsx`, `04-paginas.css`): a abertura virou placa com a busca. Os assuntos agora aparecem uma vez só, em "Tutoriais por
+  assunto", como blocos com barra azul. Em Serviços entraram Manuais e, quando não houver notícias, Notícias. "Hoje na DRE" agora tem fundo
+  claro, quadrado amarelo no dia e ponto verde para "livre". O texto de exemplo da busca foi encurtado e não é mais cortado no celular.
+- **Rodapé** (`Rodape.tsx`): faixa azul institucional, links do portal em 2 colunas e telefone em destaque. Os links de Acesso foram mantidos.
+- **Logos oficiais**: o usuário colocou o pacote oficial em `docs/LOGO_PREFEITURADESAOPAULO/` (fora do Git, 105 MB). Três PNGs foram copiados
+  **sem edição** para `public/logos/`: horizontal colorido para fundo claro (cabeçalho, no lugar do antigo `logo-prefeitura-sp.png`),
+  horizontal colorido para fundo escuro (rodapé) e vertical colorido para fundo claro (Entrar, Cadastro, Definir senha). São importados
+  em `src/lib/logos.ts`, e o `next/image` gera versões leves no tamanho exibido. Como os arquivos já trazem a margem de preservação,
+  o CSS só os alinha à grade com margem negativa.
+- **Impressão**: as regras foram ajustadas para a placa (sai em preto, sem traço nem ação).
+
+**Verificação**: `typecheck` ok; `npm test` 50/50; `npm run build` ok. Playwright no build de produção: 12 páginas × 3 larguras
+(1440, 820, 390) = 36 verificações, sem rolagem lateral, com 1 h1 por página e sem erros no console. No celular, o menu abre, fecha com
+Esc e devolve o foco ao botão.
+
+**Pendente do usuário**: dados oficiais da DRE (endereço, horário, e-mail) para o rodapé.

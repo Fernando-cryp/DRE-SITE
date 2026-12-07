@@ -7,3 +7,7 @@ uploads/
 .env.*
 !.env.example
 .playwright-mcp/
+
+# Materiais oficiais grandes (ficam só na máquina): manual de identidade e pacote de logotipos
+docs/*.pdf
+docs/LOGO_PREFEITURADESAOPAULO/

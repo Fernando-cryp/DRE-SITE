@@ -3,63 +3,87 @@
    ========================================================================== */
 
 /* Cabeçalho ------------------------------------------------------------- */
-.topo { position: sticky; top: 0; z-index: 40; background: var(--branco); border-bottom: 1px solid var(--borda); }
-.topo.rolado { box-shadow: var(--sombra-2); }
+/* Logo oficial com margem de preservação, nome da DRE como título do site e, abaixo,
+   o menu numa faixa no azul institucional (Pantone 654 C), como as faixas do manual. */
+.topo { position: relative; z-index: 40; background: var(--branco); }
+.topo-principal { display: flex; align-items: center; gap: 1rem 2rem; min-height: 6.25rem; }
+.marca { display: flex; align-items: center; gap: 2rem; text-decoration: none; min-width: 0; }
+/* O arquivo oficial já traz a margem de preservação (altura do "S"); a margem negativa só alinha o desenho à grade. */
+.marca-logo { flex: none; margin: -1rem -1.25rem -1rem -1.25rem; }
+.marca-logo img { display: block; width: 220px; height: auto; }
+.marca-texto { display: grid; line-height: 1.2; min-width: 0; }
+.marca-texto strong { color: var(--azul-900); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+.marca-texto small { color: var(--texto-suave); font-size: .875rem; font-weight: 500; }
+.marca:hover .marca-texto strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 
-.topo-barra { background: var(--azul-900); color: #d6e3f2; font-size: .85rem; }
-.topo-barra-linha { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.25rem; }
-.topo-barra :focus-visible { outline-color: var(--amarelo); }
-.topo-orgao { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.topo-conta { display: flex; align-items: center; gap: .25rem; flex: none; }
-.topo-conta a, .topo-conta button[type="submit"] { display: inline-flex; align-items: center; gap: .35rem; min-height: 0; padding: .3rem .6rem; border: 0; border-radius: var(--raio-p); color: #fff; font-weight: 600; font-size: inherit; line-height: 1.2; background: none; text-decoration: none; }
-.topo-conta .icone { width: 1rem; height: 1rem; }
-.topo-conta a:hover, .topo-conta button[type="submit"]:not(:disabled):hover, .topo-conta a[aria-current] { background: rgb(255 255 255 / .12); }
-.topo-usuario { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d6e3f2; padding-inline: .4rem; }
+.topo-conta { display: flex; align-items: center; gap: .5rem; margin-left: auto; flex: none; }
 .topo-conta form { display: flex; }
+.topo-acao, .topo-conta button.topo-acao[type="submit"] {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .5rem 1rem;
+  border: 2px solid var(--azul); border-radius: var(--raio); background: var(--branco); color: var(--azul);
+  font: 600 1rem/1.2 var(--fonte), sans-serif; text-decoration: none;
+}
+.topo-acao:hover, .topo-conta button.topo-acao[type="submit"]:not(:disabled):hover, .topo-acao[aria-current] { background: var(--azul-50); color: var(--azul-900); border-color: var(--azul-900); }
+.topo-usuario { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--texto-suave); font-size: .95rem; padding-inline: .25rem; }
 
-.topo-principal { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 4.5rem; }
-.marca { display: flex; align-items: center; gap: .85rem; text-decoration: none; min-width: 0; }
-.marca-logo { height: 2.6rem; width: auto; }
-.marca-texto { display: grid; line-height: 1.2; padding-left: .85rem; border-left: 1px solid var(--borda); min-width: 0; }
-.marca-texto strong { color: var(--azul-900); font-size: 1.08rem; font-weight: 750; letter-spacing: -0.01em; }
-.marca-texto small { color: var(--texto-suave); font-size: .82rem; }
-
-.menu { display: flex; align-items: center; gap: .15rem; }
-.menu a { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .8rem; border-radius: var(--raio-p); color: var(--texto); font-weight: 550; font-size: .98rem; text-decoration: none; transition: background-color 150ms ease, color 150ms ease; }
-.menu a:hover { background: var(--superficie); color: var(--azul); }
-.menu a[aria-current="page"] { color: var(--azul); font-weight: 700; }
-.menu a[aria-current="page"]::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: -.72rem; height: 3px; border-radius: 3px 3px 0 0; background: var(--azul); }
-.menu .menu-busca { margin-left: .35rem; border: 1px solid var(--borda); }
-.menu .menu-busca[aria-current="page"]::after { display: none; }
+.menu { background: var(--azul-900); border-bottom: 1px solid rgb(255 255 255 / .2); }
+.menu :focus-visible { outline-color: var(--amarelo); }
+.menu-itens { display: flex; flex-wrap: wrap; }
+.menu-itens a { display: block; padding: .85rem 1.1rem; color: #fff; font-weight: 500; text-decoration: none; border-bottom: 4px solid transparent; transition: background-color 150ms ease; }
+.menu-itens li:first-child a { padding-left: 0; }
+.menu-itens a:hover { background: rgb(255 255 255 / .1); }
+.menu-itens li:first-child a:hover { background: none; text-decoration: underline; }
+.menu-itens a[aria-current="page"] { border-bottom-color: #fff; font-weight: 700; }
 .menu-conta { display: none; }
-.menu-botao { display: none; align-items: center; gap: .45rem; border: 1px solid var(--borda-forte); border-radius: var(--raio-p); padding: .5rem .8rem; font-weight: 600; color: var(--azul-900); background: var(--branco); }
+.menu-botao { display: none; align-items: center; gap: .45rem; margin-left: auto; border: 2px solid var(--azul); border-radius: var(--raio); padding: .5rem .9rem; font-weight: 600; color: var(--azul); background: var(--branco); }
 
-/* Cabeçalho de página --------------------------------------------------- */
-/* Fundo liso em névoa: trilha, título grande e uma linha de apoio. */
-.cabecalho-pagina { background: var(--superficie); border-bottom: 1px solid var(--borda); padding-block: 1.6rem 2.25rem; }
-.cabecalho-pagina h1 { color: var(--azul-900); font-size: clamp(1.85rem, 3.6vw, 2.44rem); letter-spacing: -.02em; max-width: 26ch; }
-.cabecalho-pagina p { color: var(--texto-suave); margin-top: .5rem; max-width: 48ch; font-size: 1.2rem; line-height: 1.45; }
-.trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; color: var(--texto-fraco); margin-bottom: .9rem; }
+/* A placa: cabeçalho das páginas internas (Manual de Identidade Visual, p. 37) -------------------- */
+/* Faixa no azul institucional; título à esquerda, traço branco vertical e, se houver, a ação da página. */
+.cabecalho-pagina { background: var(--azul-900); color: #fff; }
+.placa-linha { display: grid; grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr); gap: 2.75rem; align-items: center; padding-block: 2rem 2.5rem; }
+.placa-linha:not(:has(.placa-acao)) { grid-template-columns: minmax(0, 1fr); }
+.placa-traco { width: 3px; align-self: stretch; background: #fff; border-radius: 2px; }
+.cabecalho-pagina h1 { color: #fff; font-size: clamp(1.85rem, 3.6vw, 2.44rem); letter-spacing: -.02em; max-width: 26ch; }
+.cabecalho-pagina p { color: #dfe7f0; margin-top: .5rem; max-width: 48ch; font-size: 1.2rem; line-height: 1.45; }
+.cabecalho-pagina :focus-visible { outline-color: var(--amarelo); }
+.cabecalho-pagina a:not([class]) { color: #fff; }
+.placa-acao { display: grid; gap: .75rem; justify-items: start; }
+.placa-acao p { font-size: 1.05rem; margin: 0; }
+.placa-acao strong { color: #fff; font-weight: 600; }
+.trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; color: #dfe7f0; margin-bottom: .9rem; }
 .trilha li { display: inline-flex; align-items: center; gap: .35rem; }
-.trilha li + li::before { content: "/"; color: var(--borda-forte); }
-.trilha a { color: var(--texto-suave); text-decoration: none; }
-.trilha a:hover { color: var(--azul); text-decoration: underline; }
-.trilha [aria-current] { color: var(--texto); font-weight: 600; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trilha li + li::before { content: "/"; color: rgb(255 255 255 / .55); }
+.trilha a { color: #fff; text-decoration: underline; text-underline-offset: .18em; }
+.trilha a:hover { text-decoration-thickness: 2px; }
+.trilha [aria-current] { color: #fff; font-weight: 600; max-width: 32ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Fora da placa (ex.: dentro do texto), a trilha volta às cores de página clara. */
+.leitura .trilha ol, .leitura .trilha [aria-current] { color: var(--texto-suave); }
+.leitura .trilha a { color: var(--azul); }
+
+/* Botões sobre a placa: brancos, com texto no azul institucional */
+.cabecalho-pagina .botao, .placa .botao { background: #fff; border-color: #fff; color: var(--azul-900); }
+.cabecalho-pagina .botao:hover, .placa .botao:hover { background: var(--azul-100); border-color: var(--azul-100); color: var(--azul-900); }
+.cabecalho-pagina .botao-claro { background: transparent; border-color: #fff; color: #fff; }
+.cabecalho-pagina .botao-claro:hover { background: rgb(255 255 255 / .12); color: #fff; }
 
 /* Rodapé ---------------------------------------------------------------- */
-.rodape { background: var(--azul-950); color: #c3d2e4; margin-top: auto; font-size: .95rem; }
-.rodape-grade { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; padding-block: 3rem 2.25rem; }
-.rodape-marca strong { display: block; color: #fff; font-size: 1.15rem; font-weight: 750; margin-bottom: .35rem; }
+/* Faixa no azul institucional, com o logo oficial para fundo escuro (quando o arquivo existir). */
+.rodape { background: var(--azul-900); color: #dfe7f0; margin-top: auto; font-size: .95rem; }
+.rodape-grade { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, .9fr); gap: 2rem 2.5rem; padding-block: 3rem 2.5rem; }
+.rodape-logo { display: block; width: 220px; height: auto; margin: -1rem 0 .25rem -1.25rem; } /* o arquivo oficial já traz a margem de preservação */
+.rodape-marca strong { display: block; color: #fff; font-size: 1.05rem; font-weight: 700; margin-bottom: .35rem; }
 .rodape-marca p + p { margin-top: .6rem; }
-.rodape-titulo { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: .7rem; }
+.rodape-titulo { color: #fff; font-size: 1rem; font-weight: 600; margin-bottom: .6rem; }
 .rodape-links { display: grid; gap: .1rem; }
-.rodape-links a { display: inline-block; padding-block: .2rem; }
-.rodape a { text-decoration: none; }
-.rodape a:hover { color: #fff; text-decoration: underline; }
+.rodape-colunas { display: block; columns: 2; column-gap: 1.5rem; }
+.rodape-links a { display: inline-block; padding-block: .25rem; }
+.rodape a { color: #fff; text-decoration: underline; text-underline-offset: .18em; text-decoration-color: rgb(255 255 255 / .45); }
+.rodape a:hover { text-decoration-color: #fff; }
 .rodape :focus-visible { outline-color: var(--amarelo); }
 .rodape-mais { margin-top: .75rem; font-style: normal; }
-.rodape-tel { color: #fff; font-size: 1.56rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; }
-.rodape-base { border-top: 1px solid rgb(255 255 255 / .1); padding-block: 1.25rem; font-size: .85rem; color: #9fb3ca; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
+.rodape-tel { color: #fff; font-size: 1.65rem; font-weight: 700; line-height: 1.3; }
+.rodape-fim { background: var(--azul-950); }
+.rodape-base { padding-block: 1rem; font-size: .85rem; color: #c9d4e1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
 
 /* Colunas --------------------------------------------------------------- */
 .colunas { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: start; }

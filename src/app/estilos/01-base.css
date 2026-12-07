@@ -1,43 +1,45 @@
 /* ==========================================================================
    Portal DRE Pirituba/Jaraguá: fundamentos visuais
-   Base branca, azul institucional como identidade, névoa para superfícies,
-   verde para situações positivas e amarelo só para marcar "hoje" e alertas.
-   Fase 3: sem degradês nem sombras decorativas; listas com linhas no lugar de cartões.
+   Fase 4: cores do Manual de Identidade Visual 2025 da Prefeitura de São Paulo (p. 21),
+   em docs/manual-identidade-visual.pdf. Cada cor oficial tem um papel fixo; tons derivados
+   existem só onde o contraste de texto (WCAG AA) exige, e estão marcados como "derivado".
    ========================================================================== */
 :root {
-  /* Neutros */
+  /* Neutros: Cool Gray 2 C (#dadada) e Process Black C (#1d1d1b) */
   --branco: #ffffff;
-  --superficie: #f2f5f9; /* névoa: cabeçalho das páginas internas e fundos discretos */
-  --superficie-2: #edf1f6;
-  --borda: #d6dee8;
-  --borda-forte: #c9d3df;
-  --texto: #101b2d;
-  --texto-suave: #4a5a70;
-  --texto-fraco: #5d6d82; /* contraste ≥ 4,5:1 sobre branco e sobre as superfícies claras */
+  --superficie: #f4f5f6; /* derivado do Cool Gray 2: fundos discretos */
+  --superficie-2: #eceef0; /* derivado */
+  --borda: #dadada; /* oficial: Cool Gray 2 C */
+  --borda-forte: #b9b9b7; /* derivado: bordas de campos */
+  --texto: #1d1d1b; /* oficial: Process Black C */
+  --texto-suave: #50504e; /* derivado: 8:1 sobre branco */
+  --texto-fraco: #5f5f5d; /* derivado: ≥ 5,9:1 sobre branco e sobre a superfície */
 
-  /* Azul institucional */
-  --azul-950: #071d36;
-  --azul-900: #0a2748;
-  --azul-800: #0e3765;
-  --azul: #134a87;
-  --azul-600: #1b5fa6;
-  --azul-200: #c4d8ef;
-  --azul-100: #e6eff9;
-  --azul-50: #f2f7fc;
+  /* Azuis: 654 C é a "cor padrão de fundo institucional"; 3005 C é o azul da placa de identificação */
+  --azul-950: #0f2742; /* derivado do 654 C: base do rodapé */
+  --azul-900: #17375f; /* oficial: Pantone 654 C (faixas, placas, títulos) */
+  --azul-800: #17375f; /* oficial: Pantone 654 C (estado de passar o mouse) */
+  --azul: #006ea6; /* oficial: Pantone 3005 C (links e botões: 5,6:1 sobre branco) */
+  --azul-600: #006ea6; /* oficial: Pantone 3005 C (foco do teclado) */
+  --azul-200: #c2d7e8; /* derivado */
+  --azul-100: #e5eef6; /* derivado */
+  --azul-50: #f2f6fa; /* derivado */
 
-  /* Estados */
-  --verde: #157347;
-  --verde-claro: #e4f3eb;
-  --amarelo: #f0b429;
-  --amarelo-claro: #fff6dd;
-  --amarelo-texto: #7a5200;
-  --vermelho: #b42318;
-  --vermelho-claro: #fdeceb;
+  /* Estados. Verde, amarelo e vermelho são as cores do brasão. */
+  --verde: #00753a; /* derivado do 347 C (#009640, que dá 3,9:1): texto e selos */
+  --verde-marca: #009640; /* oficial: Pantone 347 C, só em marcas sem texto (ponto "livre") */
+  --verde-claro: #e3f2e9;
+  --amarelo: #ffd500; /* oficial: Pantone 108 C, só "hoje" e avisos, sempre com texto escuro */
+  --amarelo-claro: #fff8d1;
+  --amarelo-texto: #5a4a00;
+  --vermelho: #b30410; /* derivado do 485 C (#e30613) para texto sobre fundos claros */
+  --vermelho-marca: #e30613; /* oficial: Pantone 485 C, faixas e bordas de erro */
+  --vermelho-claro: #fdecec;
 
   /* Forma */
-  --raio-p: 6px;
-  --raio: 6px;
-  --raio-g: 8px;
+  --raio-p: 4px;
+  --raio: 4px;
+  --raio-g: 6px;
   /* Sombra só no que flutua sobre a página (topo rolado, menu aberto, janela de acesso). */
   --sombra-1: none;
   --sombra-2: 0 1px 3px rgb(16 27 45 / .08);

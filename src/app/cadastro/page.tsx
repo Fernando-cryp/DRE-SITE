@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { FormularioCadastro } from "@/components/FormulariosAcesso";
-import { Icone } from "@/components/Icones";
+import { MarcaAcesso } from "@/components/MarcaAcesso";
 import { config } from "@/lib/config";
 import { usuarioAtual } from "@/lib/sessao";
 
@@ -12,7 +12,7 @@ export default async function Cadastro() {
   return (
     <div className="acesso">
       <div className="acesso-cartao">
-        <span className="acesso-icone"><Icone nome="usuario" /></span>
+        <MarcaAcesso />
         <h1>Criar cadastro</h1>
         <p className="ajuda">Use o seu e-mail institucional. O TIC confere e aprova o cadastro antes de você poder entrar.</p>
         <FormularioCadastro dominios={config().dominios} />

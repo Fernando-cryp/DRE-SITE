@@ -50,7 +50,14 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Titulo titulo="Auditório" texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; o Gabinete confirma." />
+      <Titulo
+        titulo="Auditório"
+        texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; o Gabinete confirma."
+        acao={<>
+          <p><strong>Escolha o dia no calendário</strong> e envie o pedido pelo formulário.</p>
+          <a href="#pedir" className="botao"><Icone nome="calendario" />Pedir a sala</a>
+        </>}
+      />
       <div className="faixa secao colunas colunas-agenda">
         <div>
           <Foto arquivo="auditorio.jpg" descricao="Auditório da DRE" className="foto-sala" />

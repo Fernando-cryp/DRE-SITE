@@ -2,36 +2,40 @@
    Páginas
    ========================================================================== */
 
-/* Início: abertura em azul-noite liso --------------------------------- */
+/* Início: a abertura é uma placa de identificação (azul institucional, traço branco, busca) ------------ */
 .abertura { background: var(--azul-900); color: #fff; }
-.abertura-linha { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: end; padding-block: clamp(2.25rem, 5vw, 3.5rem) clamp(1.75rem, 4vw, 2.75rem); }
-.abertura h1 { color: #fff; font-size: clamp(2rem, 4.6vw, 3.05rem); letter-spacing: -.02em; max-width: 14ch; }
-.abertura-texto { color: #c9d6e5; font-size: 1.25rem; line-height: 1.45; margin-top: .75rem; max-width: 34ch; }
-.abertura .busca { justify-self: end; }
-.abertura .busca label { display: block; font-weight: 650; margin-bottom: .5rem; color: #fff; }
+.abertura-linha { display: grid; grid-template-columns: minmax(0, 1.25fr) auto minmax(0, 1fr); gap: 1.5rem 2.75rem; align-items: center; padding-block: clamp(2.25rem, 5vw, 3.25rem); }
+.abertura h1 { color: #fff; font-size: clamp(2rem, 4.6vw, 2.9rem); letter-spacing: -.02em; max-width: 16ch; }
+.abertura-texto { color: #dfe7f0; font-size: 1.25rem; line-height: 1.45; margin-top: .75rem; max-width: 36ch; }
+.abertura .busca label { display: block; font-weight: 600; margin-bottom: .5rem; color: #fff; }
 .abertura .busca-campo { border-color: transparent; }
 .abertura .busca-campo:focus-within { box-shadow: 0 0 0 3px var(--amarelo); }
 .abertura :focus-visible { outline-color: var(--amarelo); }
-.atalhos { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.1rem; margin-top: .85rem; font-size: .9rem; color: #c9d6e5; }
-.atalhos ul { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
-.atalhos a { color: #fff; text-decoration: underline; }
 
-/* Faixa "Hoje na DRE": o único elemento marcante da página. O amarelo marca o dia. */
-.hoje { border-top: 1px solid rgb(255 255 255 / .14); }
+/* Faixa "Hoje na DRE": fundo claro; o amarelo oficial marca o dia e o verde do brasão, a sala livre. */
+.hoje { background: var(--superficie); border-bottom: 1px solid var(--borda); color: var(--texto); }
 .hoje-lista { display: flex; }
-.hoje-item { flex: none; min-width: 0; padding: 1.15rem 1.75rem; border-left: 1px solid rgb(255 255 255 / .14); }
+.hoje-item { flex: none; min-width: 0; padding: 1.1rem 1.75rem; border-left: 1px solid var(--borda); }
 .hoje-item:first-child { padding-left: 0; border-left: 0; }
 .hoje-item:last-child { padding-right: 0; margin-left: auto; }
 .hoje-noticia { flex: 1 1 0; }
-.hoje dt { font-size: .8rem; color: #a9bdd3; margin-bottom: .2rem; }
-.hoje dd { font-weight: 650; color: #fff; }
-.hoje dd a { color: #fff; text-decoration: underline; }
-.hoje-noticia dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hoje-data { display: flex; align-items: center; gap: .65rem; font-size: 1.25rem; font-weight: 700; }
-.hoje-data::before { content: ""; flex: none; width: .7rem; height: .7rem; border-radius: 2px; background: var(--amarelo); }
-.hoje-livre { display: inline-flex; align-items: center; gap: .45rem; }
-.hoje-livre::before { content: ""; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: #4cc38a; }
-.hoje .hoje-tel { font-size: 1.95rem; font-weight: 750; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.hoje dt { font-size: .85rem; color: var(--texto-suave); font-weight: 500; margin-bottom: .2rem; }
+.hoje dd { font-weight: 600; color: var(--azul-900); font-size: 1.2rem; }
+.hoje dd a { color: var(--azul); }
+.hoje-noticia dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; }
+.hoje-data { display: flex; align-items: center; gap: .65rem; }
+.hoje-data::before { content: ""; flex: none; width: .8rem; height: .8rem; border-radius: 2px; background: var(--amarelo); }
+.hoje-livre { display: inline-flex; align-items: center; gap: .5rem; }
+.hoje-livre::before { content: ""; flex: none; width: .65rem; height: .65rem; border-radius: 50%; background: var(--verde-marca); }
+.hoje .hoje-tel { font-size: 2.05rem; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
+
+/* Serviços em duas colunas quando ocupam a largura toda (sem notícias publicadas) */
+.secao > section > .servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+/* Assuntos: blocos com a barra do azul da placa à esquerda */
+.assuntos-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .75rem; margin-top: 1.25rem; }
+.assuntos-grade a { display: flex; align-items: center; gap: .75rem; min-height: 3.5rem; padding: .85rem 1.1rem; border: 1px solid var(--borda); border-left: 4px solid var(--azul); border-radius: var(--raio); color: var(--azul-900); font-weight: 600; text-decoration: none; }
+.assuntos-grade a:hover { background: var(--azul-50); text-decoration: underline; }
+.assuntos-grade .icone { color: var(--azul); }
 
 .colunas-inicio { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: start; }
 
@@ -39,7 +43,7 @@
 .noticias > li { border-bottom: 1px solid var(--borda); }
 .linha-noticia { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) auto; gap: 1.25rem; padding-block: 1.2rem; }
 .data-bloco { display: grid; align-content: start; line-height: 1.1; color: var(--texto-suave); font-size: .85rem; }
-.data-bloco strong { color: var(--azul-900); font-size: 1.95rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.data-bloco strong { color: var(--azul-900); font-size: 1.95rem; font-weight: 700; font-variant-numeric: lining-nums proportional-nums; }
 .linha-noticia-midia { position: relative; width: 8rem; aspect-ratio: 4 / 3; border-radius: var(--raio-p); overflow: hidden; background: var(--superficie-2); }
 .noticias :is(h2, h3) { font-size: 1.25rem; font-weight: 650; line-height: 1.3; margin-top: .15rem; }
 .noticias :is(h2, h3) a { color: var(--azul-900); text-decoration: none; }
@@ -58,7 +62,7 @@
 .cabecalho-pagina .artigo-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; margin-top: 1rem; font-size: .95rem; }
 .artigo-meta .categoria { font-size: inherit; }
 .artigo-capa { position: relative; aspect-ratio: 16 / 9; border-radius: var(--raio); overflow: hidden; background: var(--superficie-2); margin-bottom: 2rem; }
-.texto-corrido { font-size: 1.12rem; line-height: 1.75; color: #1c2738; }
+.texto-corrido { font-size: 1.12rem; line-height: 1.75; color: var(--texto); }
 .texto-corrido > * + * { margin-top: 1.1rem; }
 .texto-corrido ol { list-style: decimal; padding-left: 1.5rem; }
 .texto-corrido li + li { margin-top: .4rem; }
@@ -131,9 +135,9 @@
 .item-ramal .cancelar { margin-top: .5rem; }
 
 /* Suporte --------------------------------------------------------------- */
-.temas { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; }
+.temas { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
 .temas li { display: flex; }
-.tema { flex: 1; display: flex; align-items: center; gap: .85rem; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: 1.1rem 1.2rem; font-weight: 650; color: var(--azul-900); text-decoration: none; box-shadow: var(--sombra-1); transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+.tema { flex: 1; display: flex; align-items: center; gap: .85rem; background: var(--branco); border: 1px solid var(--borda); border-left: 4px solid var(--azul); border-radius: var(--raio); padding: 1.1rem 1.2rem; font-weight: 650; color: var(--azul-900); text-decoration: none; box-shadow: var(--sombra-1); transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
 .tema .icone { color: var(--azul); width: 1.5rem; height: 1.5rem; }
 @media (hover: hover) and (pointer: fine) { .tema:hover { border-color: var(--azul-200); background: var(--azul-50); box-shadow: var(--sombra-2); } }
 .passos { display: grid; gap: .5rem; }
@@ -148,7 +152,7 @@
 .mes-topo a { display: inline-block; padding-block: .45rem; color: var(--azul); font-weight: 600; font-size: .9rem; }
 .mes-topo h2::first-letter, .agenda-dia h2::first-letter { text-transform: uppercase; }
 /* Grade única com linhas finas; o dia escolhido em azul e hoje com a borda superior amarela */
-.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--borda); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; font-variant-numeric: tabular-nums; }
+.calendario { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--borda); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; font-variant-numeric: lining-nums proportional-nums; }
 .calendario > span:not(.cal-semana) { background: var(--branco); }
 .cal-semana { padding: .4rem .55rem; font-size: .8rem; font-weight: 600; color: var(--texto-suave); background: var(--superficie); }
 .cal-dia { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; min-height: 3.4rem; padding: .45rem .55rem; background: var(--branco); text-decoration: none; transition: background-color 150ms ease; }

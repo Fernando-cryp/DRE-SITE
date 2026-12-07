@@ -22,17 +22,29 @@ export function Trilha({ passos }: { passos: Passo[] }) {
   );
 }
 
-/** Cabeçalho das páginas internas: trilha de navegação, título, descrição e, se houver, um complemento. */
-export function Titulo({ titulo, texto, trilha, children }: {
-  titulo: string; texto?: string; trilha?: Passo[]; children?: ReactNode;
+/**
+ * Cabeçalho das páginas internas, no formato da placa de identificação do Manual de Identidade Visual (p. 37):
+ * faixa no azul institucional com trilha, título, descrição e complemento à esquerda e, se houver `acao`,
+ * um traço branco vertical seguido da ação principal da página.
+ */
+export function Titulo({ titulo, texto, trilha, acao, children }: {
+  titulo: string; texto?: string; trilha?: Passo[]; acao?: ReactNode; children?: ReactNode;
 }) {
   return (
     <div className="cabecalho-pagina">
-      <div className="faixa">
-        <Trilha passos={[...(trilha ?? []), { rotulo: titulo }]} />
-        <h1>{titulo}</h1>
-        {texto && <p>{texto}</p>}
-        {children}
+      <div className="faixa placa-linha">
+        <div>
+          <Trilha passos={[...(trilha ?? []), { rotulo: titulo }]} />
+          <h1>{titulo}</h1>
+          {texto && <p>{texto}</p>}
+          {children}
+        </div>
+        {acao && (
+          <>
+            <span className="placa-traco" aria-hidden="true" />
+            <div className="placa-acao">{acao}</div>
+          </>
+        )}
       </div>
     </div>
   );
