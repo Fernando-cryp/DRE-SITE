@@ -7,6 +7,9 @@ import { instituicao } from "@/lib/instituicao";
 import { listarAssuntos } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
+
+/** Central de chamados da Secretaria Municipal de Educação. */
+const SUPORTE_SME = "https://suporte.sme.prefeitura.sp.gov.br/support/home";
 export const metadata: Metadata = {
   title: "Suporte",
   description: "Como pedir ajuda à equipe de TIC da DRE Pirituba/Jaraguá.",
@@ -56,8 +59,12 @@ export default async function Suporte() {
             ) : (
               <p>Ligue para a equipe de TIC pelo ramal do setor.</p>
             )}
+            <p>Para problemas em sistemas da SME, você também pode abrir um chamado direto no Suporte.SME.</p>
             <p className="acoes-editor contato-acoes">
-              <Link href="/ramais?q=TIC" className="botao"><Icone nome="telefone" />Ramais da TIC</Link>
+              <a href={SUPORTE_SME} target="_blank" rel="noopener noreferrer" className="botao">
+                Abrir chamado no Suporte.SME<Icone nome="externo" /><span className="oculto"> (abre em nova aba)</span>
+              </a>
+              <Link href="/ramais?q=TIC" className="botao botao-claro"><Icone nome="telefone" />Ramais da TIC</Link>
             </p>
           </section>
         </div>

@@ -149,6 +149,7 @@
 .contatos dt { font-size: .9rem; font-weight: 650; color: var(--texto-fraco); }
 .contatos dd { font-weight: 600; overflow-wrap: anywhere; }
 .contato-acoes { margin: 1rem 0 0; }
+.painel > p:not([class]) + p:not([class]) { margin-top: .6rem; }
 
 /* Auditório ------------------------------------------------------------- */
 .mes-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; padding-bottom: .9rem; border-bottom: 2px solid var(--azul-900); margin-bottom: 1rem; }

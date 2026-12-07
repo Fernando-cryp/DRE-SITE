@@ -351,3 +351,8 @@ Busca tolerante a erros de digitação, com sugestões enquanto a pessoa digita.
   - o acervo fica 20 s em memória no servidor.
 - Ao abrir um manual pela sugestão, a página vai até ele e o destaca em amarelo (`#manual-ID`).
 - Testes: `tests/busca-inteligente.test.ts` (8 testes). Total 61/61. Typecheck e build ok. Playwright no build de produção, PC e celular, sem erros no console e sem rolagem lateral.
+
+## Suporte: link para o Suporte.SME (07/12/2026)
+
+- No quadro "Falar com a TIC" da página Suporte, entrou o botão **Abrir chamado no Suporte.SME**, que abre https://suporte.sme.prefeitura.sp.gov.br/support/home em nova aba. Junto vai uma frase curta de orientação. "Ramais da TIC" continua no mesmo quadro, como botão secundário.
+- Verificado com Playwright no build de produção, PC e celular: o link está correto, abre em nova aba, sem erros e sem rolagem lateral.
