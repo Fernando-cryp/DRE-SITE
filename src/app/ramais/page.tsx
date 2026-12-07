@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
 import { BotaoImprimir } from "@/components/BotaoImprimir";
+import { CampoBusca } from "@/components/CampoBusca";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
+import { procurar } from "@/lib/busca";
 import { instituicao } from "@/lib/instituicao";
 import { usuarioAtual } from "@/lib/sessao";
+import { camposDoRamal } from "@/modules/busca/servico";
 import { listar } from "@/modules/ramais/servico";
 // Ramais e tutoriais são editados pelo mesmo papel (administrador ou editor TIC).
 import { podeEditar } from "@/modules/tutoriais/servico";
@@ -26,8 +29,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function Ramais({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const usuario = await usuarioAtual();
-  const busca = String((await searchParams).q ?? "").slice(0, 80);
-  const lista = await listar(consulta, busca);
+  const busca = String((await searchParams).q ?? "").trim().slice(0, 80);
+  // Busca tolerante a erros de digitação no setor; o número do ramal só vale exato ou pelo começo.
+  const todos = await listar(consulta);
+  const lista = busca ? procurar(todos, camposDoRamal, busca).map((r) => r.item) : todos;
 
   return (
     <>
@@ -37,7 +42,7 @@ export default async function Ramais({ searchParams }: { searchParams: Promise<{
           <label htmlFor="q" className="oculto">Buscar setor ou ramal</label>
           <div className="busca-campo">
             <Icone nome="lupa" />
-            <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Setor ou número do ramal" />
+            <CampoBusca key={busca} id="q" valor={busca} placeholder="Setor ou número do ramal" em="ramais" maxLength={80} />
             <button type="submit">Buscar</button>
           </div>
         </form>

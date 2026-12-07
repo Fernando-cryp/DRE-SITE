@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
+import { CampoBusca } from "@/components/CampoBusca";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
+import { procurar } from "@/lib/busca";
 import { combinaBusca } from "@/lib/texto";
 import { usuarioAtual } from "@/lib/sessao";
+import { camposDoTutorial } from "@/modules/busca/servico";
 import { listar, listarAssuntos, podeEditar } from "@/modules/tutoriais/servico";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +29,11 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
   const busca = String(parametros.q ?? "").trim().slice(0, 100);
   const assuntos = await listarAssuntos(consulta);
   const assunto = assuntos.find((a) => String(a.id) === parametros.assunto);
-  const lista = await listar(consulta, { busca, assuntoId: assunto?.id });
+  // Busca tolerante a erros de digitação, do mais relevante para o menos (src/lib/busca.ts).
+  const doAssunto = await listar(consulta, { assuntoId: assunto?.id });
+  const lista = busca ? procurar(doAssunto, camposDoTutorial, busca).map((r) => r.item) : doAssunto;
+  // Com busca, os assuntos aparecem na ordem do melhor tutorial de cada um.
+  const ordemDosAssuntos = busca ? [...new Set(lista.map((t) => t.assuntoId))] : assuntos.map((a) => a.id);
   const editor = podeEditar(await usuarioAtual());
   // Sem resultado dentro de um assunto, sugere outros assuntos (com tutorial publicado) cujo nome combina com a busca.
   // Sem assunto escolhido isso quase nunca ocorre: a busca de tutoriais já procura no nome do assunto.
@@ -41,7 +48,7 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
           <form action="/tutoriais" className="busca" role="search">
             <label htmlFor="q" className="oculto">Buscar tutorial</label>
             <div className="busca-campo">
-              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Buscar tutorial" maxLength={100} />
+              <CampoBusca key={busca} id="q" valor={busca} placeholder="Buscar tutorial" em="tutoriais" />
               <button type="submit"><Icone nome="lupa" /><span className="oculto">Buscar</span></button>
             </div>
           </form>
@@ -55,7 +62,7 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
         </aside>
         <div>
           {editor && <AcoesEditor novo={{ href: "/admin/tutoriais/novo", rotulo: "Novo tutorial" }} gerenciar={{ href: "/admin/tutoriais", rotulo: "Gerenciar tutoriais" }} />}
-          {assuntos.filter((a) => lista.some((t) => t.assuntoId === a.id)).map((a) => (
+          {ordemDosAssuntos.flatMap((id) => assuntos.filter((a) => a.id === id && lista.some((t) => t.assuntoId === id))).map((a) => (
             <section key={a.id} className="grupo">
               <h2>{a.nome}</h2>
               <ul className="linhas">

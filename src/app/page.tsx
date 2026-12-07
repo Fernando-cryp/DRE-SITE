@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CampoBusca } from "@/components/CampoBusca";
 import { Icone, iconeDoAssunto } from "@/components/Icones";
 import { HojeNaDre, situacaoDoAuditorio } from "@/components/HojeNaDre";
 import { DestaqueNoticia, LinhaNoticia } from "@/components/Noticia";
@@ -65,7 +66,7 @@ export default async function Inicio() {
           <form action="/busca" className="busca busca-grande" role="search" aria-label="Buscar no portal">
             <label htmlFor="busca-geral">O que você procura?</label>
             <div className="busca-campo">
-              <input id="busca-geral" name="q" type="search" placeholder="Tutorial ou ramal" maxLength={100} />
+              <CampoBusca id="busca-geral" placeholder="Manual, tutorial ou ramal" />
               <button type="submit"><Icone nome="lupa" />Buscar</button>
             </div>
           </form>

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
+import { CampoBusca } from "@/components/CampoBusca";
 import { Icone } from "@/components/Icones";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { usuarioAtual } from "@/lib/sessao";
-import { combinaBusca } from "@/lib/texto";
+import { procurar } from "@/lib/busca";
+import { camposDoManual } from "@/modules/busca/servico";
 import { listar, porCategoria, tipoDeArquivo, type Manual } from "@/modules/manuais/servico";
 // Manuais, ramais e tutoriais são editados pelo mesmo papel (administrador ou editor TIC).
 import { podeEditar } from "@/modules/tutoriais/servico";
@@ -40,7 +42,8 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
   }
   const todos = porCategoria(lista ?? []);
   const categoria = todos.find((g) => g.categoria === parametros.categoria)?.categoria;
-  const filtrados = (lista ?? []).filter((m) => !busca || combinaBusca(`${m.nome} ${m.descricao} ${m.categoria}`, busca));
+  // Com busca, a lista vem do mais relevante para o menos: as categorias aparecem na ordem do melhor item de cada uma.
+  const filtrados = busca ? procurar(lista ?? [], camposDoManual, busca).map((r) => r.item) : lista ?? [];
   const grupos = porCategoria(filtrados).filter((g) => !categoria || g.categoria === categoria);
 
   return (
@@ -59,7 +62,7 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
             {categoria && <input type="hidden" name="categoria" value={categoria} />}
             <label htmlFor="q" className="oculto">Buscar manual</label>
             <div className="busca-campo">
-              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Buscar manual" maxLength={100} />
+              <CampoBusca key={busca} id="q" valor={busca} placeholder="Buscar manual" em="manuais" />
               <button type="submit"><Icone nome="lupa" /><span className="oculto">Buscar</span></button>
             </div>
           </form>
@@ -108,7 +111,7 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
 function ItemManual({ m }: { m: Manual }) {
   const arquivo = m.endereco ? tipoDeArquivo(m.endereco) : null;
   return (
-    <li className="manual-item">
+    <li className="manual-item" id={`manual-${m.id}`}>
       <div>
         <h3 className="linha-titulo">{m.nome}</h3>
         {m.descricao && <p>{m.descricao}</p>}

@@ -333,3 +333,21 @@ Ramo `manuais-categorias`. Pedido: trazer para a página Manuais os manuais da w
 
 **Verificação**: typecheck ok; `npm test` 53/53 (3 testes novos: categoria, agrupamento e botão de arquivo); build ok.
 Playwright (computador e celular): 88 itens, 10 grupos, sem rolagem lateral nem erros; filtro, busca e PDF (200, application/pdf) ok.
+
+## Busca inteligente (07/12/2026)
+
+Busca tolerante a erros de digitação, com sugestões enquanto a pessoa digita. Nenhuma mudança no banco.
+
+- **Motor** (`src/lib/busca.ts`, sem banco): ignora acentos, maiúsculas e hífen ("e-mail" = "email"); aceita começo de palavra ("atrib"); tolera erros pelo tamanho da palavra (1 erro até 5 letras, 2 acima: "tiket", "presensa", "atribuisao", letras trocadas). Palavras de até 3 letras ("sei", "eol") e números só valem exatos ou como começo, para "sed" não virar "sei". Ignora "de", "para" etc.
+- **Relevância:** nome pesa mais que categoria, e categoria mais que descrição. Buscar "sei" traz primeiro os manuais da categoria SEI.
+- **"Você quis dizer…?"** em /busca, montado só com palavras que existem no site, na grafia original ("seii" → SEI).
+- **/busca** passou a incluir **Manuais**, além de assuntos, tutoriais, notícias e ramais. Os grupos aparecem na ordem do melhor resultado. Nas notícias, entram também as que têm a palavra só no texto (busca do banco).
+- **Páginas Manuais, Tutoriais e Ramais** usam o mesmo motor e ordenam por relevância. A lista de Notícias continua com a busca do banco, por causa da paginação.
+- **Sugestões enquanto digita** (`src/components/CampoBusca.tsx` + `GET /api/sugestoes?q=&em=`):
+  - aparecem a partir da 2ª letra, com até 8 itens públicos;
+  - setas escolhem, Enter abre e Esc fecha; o leitor de tela anuncia a quantidade;
+  - sem JavaScript, o campo funciona como antes;
+  - nas páginas de Manuais, Tutoriais e Ramais, só sugere itens da própria área;
+  - o acervo fica 20 s em memória no servidor.
+- Ao abrir um manual pela sugestão, a página vai até ele e o destaca em amarelo (`#manual-ID`).
+- Testes: `tests/busca-inteligente.test.ts` (8 testes). Total 61/61. Typecheck e build ok. Playwright no build de produção, PC e celular, sem erros no console e sem rolagem lateral.

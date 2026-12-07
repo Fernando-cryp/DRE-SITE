@@ -57,6 +57,10 @@
 
 .resultado-info { color: var(--texto-suave); font-size: .95rem; margin-bottom: 1.25rem; }
 .resultado-info strong { color: var(--texto); }
+.correcao { margin-bottom: .75rem; padding: .7rem .9rem; border-left: 4px solid var(--amarelo); background: var(--amarelo-claro); color: var(--texto); font-size: 1.02rem; }
+.correcao a { color: var(--azul-900); }
+/* Item aberto por uma sugestão de busca (/manuais#manual-12): destaque breve para a pessoa achar na lista */
+.manual-item:target { background: var(--amarelo-claro); box-shadow: -.75rem 0 0 var(--amarelo-claro), .75rem 0 0 var(--amarelo-claro); scroll-margin-top: 1rem; }
 
 /* Notícia aberta ------------------------------------------------------- */
 .cabecalho-pagina .artigo-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.25rem; margin-top: 1rem; font-size: .95rem; }
