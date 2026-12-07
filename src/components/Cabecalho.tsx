@@ -14,6 +14,7 @@ const itens: { href: string; rotulo: string; icone?: NomeIcone }[] = [
   { href: "/", rotulo: "Início" },
   { href: "/noticias", rotulo: "Notícias" },
   { href: "/tutoriais", rotulo: "Tutoriais" },
+  { href: "/manuais", rotulo: "Manuais" },
   { href: "/ramais", rotulo: "Ramais" },
   { href: "/auditorio", rotulo: "Auditório" },
   { href: "/suporte", rotulo: "Suporte" },

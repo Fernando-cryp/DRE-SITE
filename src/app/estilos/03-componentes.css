@@ -56,13 +56,13 @@ button:not(:disabled):active, .botao:active { transform: translateY(1px); }
 
 /* Busca ----------------------------------------------------------------- */
 .busca { width: 100%; max-width: 40rem; }
-.busca-campo { display: flex; align-items: center; gap: .5rem; background: var(--branco); border: 1px solid var(--borda-forte); border-radius: var(--raio); padding: .3rem .3rem .3rem .9rem; box-shadow: var(--sombra-1); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.busca-campo { display: flex; align-items: center; gap: .5rem; background: var(--branco); border: 1px solid var(--borda-forte); border-radius: var(--raio); padding: .3rem .3rem .3rem .9rem; transition: border-color 150ms ease, box-shadow 150ms ease; }
 .busca-campo > .icone { color: var(--texto-fraco); }
 .busca-campo input { flex: 1; min-width: 0; padding: .55rem .2rem; background: transparent; color: var(--texto); border: 0; font-size: 1rem; }
 .busca-campo input:focus-visible { outline: none; }
 .busca-campo:focus-within { border-color: var(--azul); box-shadow: 0 0 0 3px var(--azul-100); }
 .busca-campo button { min-height: 2.5rem; padding: .45rem 1.1rem; }
-.busca-grande .busca-campo { padding: .4rem .4rem .4rem 1.1rem; border-radius: 12px; }
+.busca-grande .busca-campo { padding: .4rem .4rem .4rem 1.1rem; }
 .busca-grande input { font-size: 1.05rem; padding-block: .7rem; }
 .busca-grande button { min-height: 2.9rem; padding-inline: 1.4rem; }
 
@@ -92,18 +92,19 @@ button:not(:disabled):active, .botao:active { transform: translateY(1px); }
 
 /* Selos ----------------------------------------------------------------- */
 .selos { display: inline-flex; flex-wrap: wrap; gap: .4rem; }
-.selo { display: inline-flex; align-items: center; gap: .3rem; background: var(--superficie-2); color: var(--texto-suave); border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 650; line-height: 1.5; white-space: nowrap; }
+.selo { display: inline-flex; align-items: center; gap: .3rem; background: var(--branco); color: var(--texto-suave); border: 1px solid var(--borda); border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 650; line-height: 1.5; white-space: nowrap; }
 .selo .icone { width: .95rem; height: .95rem; }
-.selo-azul { background: var(--azul-100); color: var(--azul-800); }
-.selo-verde { background: var(--verde-claro); color: var(--verde); }
-.selo-amarelo, .selo-alerta { background: var(--amarelo-claro); color: var(--amarelo-texto); }
-.selo-vermelho { background: var(--vermelho-claro); color: var(--vermelho); }
+.selo-azul { background: var(--azul-100); border-color: transparent; color: var(--azul-800); }
+.selo-verde { background: var(--verde-claro); border-color: transparent; color: var(--verde); }
+.selo-amarelo, .selo-alerta { background: var(--amarelo-claro); border-color: transparent; color: var(--amarelo-texto); }
+.selo-vermelho { background: var(--vermelho-claro); border-color: transparent; color: var(--vermelho); }
 .status { font-weight: 650; }
 .status.confirmado { color: var(--verde); }
 .status.cancelado, .status.recusado { color: var(--vermelho); }
 .status.pendente { color: var(--amarelo-texto); }
-.etiqueta { display: inline-block; color: var(--azul); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
-a.etiqueta:hover { text-decoration: underline; }
+/* Categoria da notícia: texto azul pequeno, sem caixa alta. */
+.categoria { color: var(--azul); font-size: .85rem; font-weight: 650; text-decoration: none; }
+a.categoria:hover { text-decoration: underline; }
 
 /* Chips e filtros -------------------------------------------------------- */
 .chips, .filtros { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -137,7 +138,7 @@ a.etiqueta:hover { text-decoration: underline; }
 .tabela-envoltorio { overflow-x: auto; border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-1); background: var(--branco); }
 .tabela { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .tabela th, .tabela td { text-align: left; padding: .8rem 1rem; vertical-align: middle; border-bottom: 1px solid var(--borda); }
-.tabela thead th { background: var(--superficie); color: var(--texto-suave); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.tabela thead th { background: var(--superficie); color: var(--texto-suave); font-size: .85rem; font-weight: 650; }
 .tabela tbody tr:last-child > * { border-bottom: 0; }
 .tabela tbody tr:hover { background: var(--azul-50); }
 .tabela a { color: var(--azul); font-weight: 600; text-decoration: none; }

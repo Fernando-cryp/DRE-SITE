@@ -35,12 +35,10 @@
 .menu-botao { display: none; align-items: center; gap: .45rem; border: 1px solid var(--borda-forte); border-radius: var(--raio-p); padding: .5rem .8rem; font-weight: 600; color: var(--azul-900); background: var(--branco); }
 
 /* Cabeçalho de página --------------------------------------------------- */
-.cabecalho-pagina { background: linear-gradient(180deg, var(--azul-50), var(--branco)); border-bottom: 1px solid var(--borda); padding-block: 1.5rem 2rem; }
-.cabecalho-pagina-linha { display: flex; align-items: flex-start; gap: 1rem; }
-.cabecalho-pagina h1 { color: var(--azul-950); }
-.cabecalho-pagina p { color: var(--texto-suave); margin-top: .4rem; max-width: 46rem; font-size: 1.05rem; }
-.cabecalho-pagina-icone { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; margin-top: .15rem; border-radius: var(--raio); background: var(--azul); color: #fff; box-shadow: var(--sombra-2); }
-.cabecalho-pagina-icone .icone { width: 1.5rem; height: 1.5rem; }
+/* Fundo liso em névoa: trilha, título grande e uma linha de apoio. */
+.cabecalho-pagina { background: var(--superficie); border-bottom: 1px solid var(--borda); padding-block: 1.6rem 2.25rem; }
+.cabecalho-pagina h1 { color: var(--azul-900); font-size: clamp(1.85rem, 3.6vw, 2.44rem); letter-spacing: -.02em; max-width: 26ch; }
+.cabecalho-pagina p { color: var(--texto-suave); margin-top: .5rem; max-width: 48ch; font-size: 1.2rem; line-height: 1.45; }
 .trilha ol { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .88rem; color: var(--texto-fraco); margin-bottom: .9rem; }
 .trilha li { display: inline-flex; align-items: center; gap: .35rem; }
 .trilha li + li::before { content: "/"; color: var(--borda-forte); }
@@ -50,22 +48,21 @@
 
 /* Rodapé ---------------------------------------------------------------- */
 .rodape { background: var(--azul-950); color: #c3d2e4; margin-top: auto; font-size: .95rem; }
-.rodape-faixa { height: 4px; background: linear-gradient(90deg, var(--azul) 0 70%, var(--amarelo) 70% 100%); }
 .rodape-grade { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 2rem 2.5rem; padding-block: 3rem 2.25rem; }
 .rodape-marca strong { display: block; color: #fff; font-size: 1.15rem; font-weight: 750; margin-bottom: .35rem; }
 .rodape-marca p + p { margin-top: .6rem; }
-.rodape-titulo { color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .85rem; }
+.rodape-titulo { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: .7rem; }
 .rodape-links { display: grid; gap: .1rem; }
 .rodape-links a { display: inline-block; padding-block: .2rem; }
 .rodape a { text-decoration: none; }
 .rodape a:hover { color: #fff; text-decoration: underline; }
 .rodape :focus-visible { outline-color: var(--amarelo); }
 .rodape-mais { margin-top: .75rem; font-style: normal; }
-.rodape-tel { color: #fff; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.3; }
+.rodape-tel { color: #fff; font-size: 1.56rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.3; }
 .rodape-base { border-top: 1px solid rgb(255 255 255 / .1); padding-block: 1.25rem; font-size: .85rem; color: #9fb3ca; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
 
 /* Colunas --------------------------------------------------------------- */
-.colunas { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.colunas { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: start; }
 .colunas-agenda { grid-template-columns: minmax(0, 1fr) 22rem; }
 .colunas-iguais { grid-template-columns: 1fr 1fr; margin-top: 2.5rem; }
 .lateral { display: grid; gap: 1.25rem; }
@@ -73,8 +70,11 @@
 .estreita h1 { margin-bottom: .5rem; }
 .leitura { max-width: 46rem; }
 .pilha { display: grid; gap: 1.5rem; }
-.secao-cabeca { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1.5rem; }
-.secao-cabeca p { color: var(--texto-suave); margin-top: .25rem; }
+/* Título de seção sobre uma linha forte; o link "Todas as…" fica à direita, sem seta. */
+.secao-cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; padding-bottom: .9rem; border-bottom: 2px solid var(--azul-900); margin-bottom: .25rem; }
+.secao-cabeca h2 { font-size: 1.56rem; }
+.secao-cabeca > a { font-weight: 600; font-size: .9rem; }
+.secao-cabeca + .chips { margin-top: 1.25rem; }
 .link-seta { display: inline-flex; align-items: center; gap: .35rem; color: var(--azul); font-weight: 650; text-decoration: none; }
 .link-seta:hover { text-decoration: underline; }
 .link-seta .icone { width: 1.1rem; height: 1.1rem; transition: transform 180ms var(--saida); }

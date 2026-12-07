@@ -4,12 +4,20 @@ import { cache } from "react";
 import { consulta } from "@/db";
 import { config } from "@/lib/config";
 import { COOKIE_SESSAO } from "@/lib/cookie";
-import { HORAS_SESSAO, sair, usuarioDaSessao, type Usuario } from "@/modules/usuarios/servico";
+import { gereAuditorio, HORAS_SESSAO, sair, usuarioDaSessao, type Usuario } from "@/modules/usuarios/servico";
 
 const NOME = COOKIE_SESSAO;
 
-/** Tem acesso a alguma área de gestão (administrador ou um dos papéis de editor). */
-export const temGestao = (u: Usuario | null) => Boolean(u && (u.administrador || u.editorTic || u.editorNoticias));
+/** Tem acesso a alguma área de gestão (administrador, um dos papéis de editor ou o setor Gabinete). */
+export const temGestao = (u: Usuario | null) =>
+  Boolean(u && (u.administrador || u.editorTic || u.editorNoticias || gereAuditorio(u)));
+
+/** Agenda e aprovação do auditório: administradores (TIC) e o setor Gabinete. */
+export async function exigirGestorAuditorio() {
+  const usuario = await exigirUsuario();
+  if (!gereAuditorio(usuario)) redirect("/");
+  return usuario;
+}
 
 export async function exigirGestao() {
   const usuario = await exigirUsuario();

@@ -2,9 +2,9 @@
 @media print {
   @page { margin: 1.5cm; }
   body { background: #fff; color: #000; font-size: 11pt; }
-  .pular, .topo-barra, .menu, .menu-botao, .rodape, .trilha, .cabecalho-pagina-icone,
+  .pular, .topo-barra, .menu, .menu-botao, .rodape, .trilha,
   form[role="search"], .acoes-editor, .compartilhar, .botao, button, .video, .filtros, .paginacao,
-  .secao-superficie, .manual, .voltar { display: none !important; }
+  .relacionadas, .manual, .voltar { display: none !important; }
   .topo { position: static; border: 0; box-shadow: none; }
   .cabecalho-pagina { background: none; border: 0; padding: .5cm 0; }
   .faixa { max-width: none; padding-inline: 0; }

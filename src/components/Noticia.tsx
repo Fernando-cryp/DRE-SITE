@@ -17,61 +17,50 @@ export function CapaNoticia({ noticia, sizes, prioridade = false }: { noticia: N
   return <Image src={src} alt="" fill sizes={sizes} className="imagem-capa" priority={prioridade} unoptimized={!noticia.visivel} />;
 }
 
-export function Meta({ noticia }: { noticia: Noticia }) {
-  return (
-    <p className="meta">
-      <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="etiqueta">{noticia.categoria}</Link>
-      <time dateTime={noticia.data} className="data">{dataDaNoticia(noticia.data)}</time>
-    </p>
-  );
+/** Dia e mês abreviado para a coluna de data das listas ("03", "dez"). */
+export function blocoDaData(data: string) {
+  return { dia: data.slice(8, 10), mes: porExtenso(data, { month: "short" }).replace(".", "") };
 }
 
-/** Notícia principal: a mais recente publicada. */
+const Categoria = ({ noticia }: { noticia: Noticia }) => (
+  <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="categoria">{noticia.categoria}</Link>
+);
+
+/** Notícia principal: a mais recente publicada, com a capa (se houver) e o resumo maior. */
 export function DestaqueNoticia({ noticia, nivel = "h2" }: { noticia: Noticia; nivel?: "h2" | "h3" }) {
   const Titulo = nivel;
   return (
-    <article className={noticia.capa ? "destaque" : "destaque destaque-sem-imagem"}>
+    <article className="destaque">
       {noticia.capa && (
         <div className="destaque-midia">
           <CapaNoticia noticia={noticia} sizes="(max-width: 64rem) 100vw, 760px" prioridade />
         </div>
       )}
-      <div className="destaque-corpo">
-        <Meta noticia={noticia} />
-        <Titulo><Link href={enderecoDaNoticia(noticia)} className="cobrir">{noticia.titulo}</Link></Titulo>
-        <p>{resumo(noticia.texto, 220)}</p>
-      </div>
+      <Categoria noticia={noticia} />
+      <Titulo><Link href={enderecoDaNoticia(noticia)}>{noticia.titulo}</Link></Titulo>
+      <p>{resumo(noticia.texto, 220)}</p>
+      <p className="destaque-data">Publicada em <time dateTime={noticia.data}>{dataDaNoticia(noticia.data)}</time></p>
     </article>
   );
 }
 
-export function CartaoNoticia({ noticia }: { noticia: Noticia }) {
+/** Linha das listas de notícias: a data numa coluna própria, porque ela informa a ordem. */
+export function LinhaNoticia({ noticia, nivel = "h3" }: { noticia: Noticia; nivel?: "h2" | "h3" }) {
+  const Titulo = nivel;
+  const { dia, mes } = blocoDaData(noticia.data);
   return (
-    <article className="cartao-noticia">
-      {noticia.capa && (
-        <div className="cartao-midia">
-          <CapaNoticia noticia={noticia} sizes="(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 400px" />
-        </div>
-      )}
-      <div className="cartao-corpo">
-        <Meta noticia={noticia} />
-        <h3><Link href={enderecoDaNoticia(noticia)} className="cobrir">{noticia.titulo}</Link></h3>
-        <p className="resumo">{resumo(noticia.texto)}</p>
-      </div>
-    </article>
-  );
-}
-
-/** Linha compacta para listas laterais. */
-export function ItemNoticia({ noticia }: { noticia: Noticia }) {
-  return (
-    <article className="ultima">
+    <article className="linha-noticia">
+      <time dateTime={noticia.data} className="data-bloco">
+        <strong aria-hidden="true">{dia}</strong><span aria-hidden="true">{mes}</span>
+        <span className="oculto">{dataDaNoticia(noticia.data)}</span>
+      </time>
       <div>
-        <Meta noticia={noticia} />
-        <h3><Link href={enderecoDaNoticia(noticia)} className="cobrir">{noticia.titulo}</Link></h3>
+        <Categoria noticia={noticia} />
+        <Titulo><Link href={enderecoDaNoticia(noticia)}>{noticia.titulo}</Link></Titulo>
+        <p>{resumo(noticia.texto)}</p>
       </div>
       {noticia.capa && (
-        <div className="ultima-midia"><CapaNoticia noticia={noticia} sizes="120px" /></div>
+        <div className="linha-noticia-midia"><CapaNoticia noticia={noticia} sizes="(max-width: 40rem) 30vw, 160px" /></div>
       )}
     </article>
   );

@@ -29,10 +29,13 @@
 
   .menu-conta button[type="submit"]:not(:disabled):hover { background: var(--vermelho-claro); border-color: transparent; }
 
-  .abertura-linha, .destaques { grid-template-columns: minmax(0, 1fr); }
+  .abertura-linha, .colunas-inicio { grid-template-columns: minmax(0, 1fr); }
   .abertura .busca { justify-self: stretch; max-width: none; }
-  .servicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grade-noticias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Hoje na DRE em duas colunas, com linhas entre as fileiras */
+  .hoje-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hoje-item, .hoje-item:last-child { margin-left: 0; padding: 1rem 0; border-left: 0; border-top: 1px solid rgb(255 255 255 / .14); }
+  .hoje-item:nth-child(-n + 2) { border-top: 0; }
+  .hoje-item:nth-child(even) { padding-left: 1.25rem; }
   .colunas, .colunas-agenda, .colunas-iguais { grid-template-columns: minmax(0, 1fr); }
   .colunas aside { position: static; }
   .rodape-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -64,17 +67,26 @@
   .trilha a { display: inline-block; padding-block: .6rem; margin-block: -.6rem; }
 
   .cabecalho-pagina { padding-block: 1.15rem 1.5rem; }
-  .cabecalho-pagina-icone { display: none; }
-  .servicos, .grade-noticias { grid-template-columns: minmax(0, 1fr); }
-  .destaque-corpo { padding: 1.15rem 1.2rem 1.35rem; }
-  .ultima { grid-template-columns: minmax(0, 1fr) 5.5rem; }
+  .cabecalho-pagina p { font-size: 1.1rem; }
+  .abertura-texto { font-size: 1.1rem; }
+  .hoje-lista { grid-template-columns: minmax(0, 1fr); }
+  .hoje-item:nth-child(even) { padding-left: 0; }
+  .hoje-item:nth-child(2) { border-top: 1px solid rgb(255 255 255 / .14); }
+  .hoje-noticia dd { white-space: normal; }
+  .linha-noticia { grid-template-columns: 3.25rem minmax(0, 1fr); gap: .9rem; }
+  .linha-noticia-midia { display: none; }
+  .data-bloco strong { font-size: 1.56rem; }
+  .noticias :is(h2, h3) { font-size: 1.12rem; }
+  .destaque :is(h2, h3) { font-size: 1.45rem; }
+  .linha-titulo { font-size: 1.08rem; }
   .rodape-grade { grid-template-columns: minmax(0, 1fr); padding-block: 2.25rem 1.5rem; }
   .painel { padding: 1.15rem; }
   .dupla { grid-template-columns: minmax(0, 1fr); }
   .linha-ramal { grid-template-columns: minmax(0, 1fr); }
   .mes-topo h2 { order: -1; width: 100%; }
-  .cal-dia { min-height: 2.9rem; }
-  .tabela-ramais th, .tabela-ramais td { padding: .7rem .8rem; }
+  .cal-dia { min-height: 2.9rem; padding: .35rem; }
+  .cal-semana { padding: .35rem; }
+  .tabela-ramais th, .tabela-ramais td { padding: .7rem .5rem; }
   .tabela-ramais tbody th { width: 55%; }
   .paginacao .pagina-numero:not([aria-current]) { display: none; }
   .artigo-rodape { flex-direction: column; align-items: flex-start; }

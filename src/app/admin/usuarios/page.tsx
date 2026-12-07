@@ -5,7 +5,7 @@ import { Icone } from "@/components/Icones";
 import { consulta } from "@/db";
 import { exigirAdministrador } from "@/lib/sessao";
 import { acaoAdministrador, acaoAlterarAtivo, acaoAprovar, acaoPapeis } from "@/modules/usuarios/acoes";
-import { cadastrosPendentes, listarContas, type Conta } from "@/modules/usuarios/servico";
+import { cadastrosPendentes, ehDoGabinete, listarContas, type Conta } from "@/modules/usuarios/servico";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Usuários" };
@@ -15,6 +15,7 @@ function Papeis({ u }: { u: Conta }) {
     u.administrador && <span key="a" className="selo selo-azul"><Icone nome="escudo" />Administrador</span>,
     u.editorNoticias && <span key="n" className="selo selo-verde"><Icone nome="jornal" />Editor de notícias</span>,
     u.editorTic && <span key="t" className="selo selo-verde"><Icone nome="livro" />Editor TIC</span>,
+    !u.administrador && ehDoGabinete(u.setor) && <span key="g" className="selo selo-verde"><Icone nome="calendario" />Gabinete: auditório</span>,
     !u.ativo && <span key="d" className="selo selo-vermelho">Desativado</span>,
     u.ativo && !u.temSenha && <span key="s" className="selo selo-amarelo">Senha não criada</span>,
   ].filter(Boolean);
@@ -38,7 +39,10 @@ export default async function Usuarios() {
               <ul className="lista">
                 {pendentes.map((p) => (
                   <li key={p.id} className="pessoa">
-                    <p><strong>{p.nome}</strong><br /><span className="data">{p.email} · {p.setor}</span></p>
+                    <p>
+                      <strong>{p.nome}</strong><br /><span className="data">{p.email} · {p.setor}</span>
+                      {ehDoGabinete(p.setor) && <><br /><span className="selo selo-amarelo">Ao aprovar, terá acesso à agenda do auditório (setor Gabinete)</span></>}
+                    </p>
                     <div className="acoes-editor">
                       <FormAcao acao={acaoAprovar} campos={{ id: p.id }}>
                         <button type="submit" name="decisao" value="aprovar">Aprovar</button>
@@ -118,7 +122,8 @@ export default async function Usuarios() {
           <dl className="contatos papeis-legenda">
             <div><dt>Administrador</dt><dd>Tudo, inclusive usuários, permissões e reservas do auditório.</dd></div>
             <div><dt>Editor de notícias</dt><dd>Somente notícias e categorias.</dd></div>
-            <div><dt>Editor TIC</dt><dd>Somente tutoriais, assuntos e ramais.</dd></div>
+            <div><dt>Editor TIC</dt><dd>Somente tutoriais, assuntos, ramais e manuais.</dd></div>
+            <div><dt>Setor Gabinete</dt><dd>Automático para contas com o setor “Gabinete”: agenda e aprovação das reservas do auditório. Os administradores continuam com o mesmo acesso.</dd></div>
           </dl>
         </section>
       </div>

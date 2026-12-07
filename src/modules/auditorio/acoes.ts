@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { consulta } from "@/db";
 import { falhaDeAcao, lerDecisao, lerId, type RetornoAcao } from "@/lib/formulario";
-import { exigirAdministrador, exigirUsuario } from "@/lib/sessao";
+import { exigirGestorAuditorio, exigirUsuario } from "@/lib/sessao";
 import { cancelarComoAdministrador, cancelarPedido, decidir, solicitar } from "./servico";
 
 export type Retorno = RetornoAcao;
@@ -28,7 +28,7 @@ export async function acaoSolicitar(_: Retorno, dados: FormData): Promise<Retorn
     return falhaDeAcao(erro);
   }
   atualizarTelas();
-  return { ok: "Pedido enviado. Um administrador vai analisar; acompanhe em Meus pedidos." };
+  return { ok: "Pedido enviado. O Gabinete vai analisar; acompanhe em Meus pedidos." };
 }
 
 export async function acaoCancelarPedido(_: Retorno, dados: FormData): Promise<Retorno> {
@@ -43,7 +43,7 @@ export async function acaoCancelarPedido(_: Retorno, dados: FormData): Promise<R
 }
 
 export async function acaoDecidir(_: Retorno, dados: FormData): Promise<Retorno> {
-  const admin = await exigirAdministrador();
+  const admin = await exigirGestorAuditorio();
   try {
     await decidir(consulta, admin.id, lerId(dados.get("id")), lerDecisao(dados.get("decisao")));
   } catch (erro) {
@@ -54,7 +54,7 @@ export async function acaoDecidir(_: Retorno, dados: FormData): Promise<Retorno>
 }
 
 export async function acaoCancelarReserva(_: Retorno, dados: FormData): Promise<Retorno> {
-  const admin = await exigirAdministrador();
+  const admin = await exigirGestorAuditorio();
   try {
     await cancelarComoAdministrador(consulta, admin.id, lerId(dados.get("id")));
   } catch (erro) {

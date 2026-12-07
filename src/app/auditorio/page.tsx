@@ -50,7 +50,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Titulo titulo="Auditório" texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; um administrador confirma." icone="calendario" />
+      <Titulo titulo="Auditório" texto="Veja os horários ocupados e peça a reserva da sala. Entre com a sua conta para pedir; o Gabinete confirma." />
       <div className="faixa secao colunas colunas-agenda">
         <div>
           <Foto arquivo="auditorio.jpg" descricao="Auditório da DRE" className="foto-sala" />
@@ -76,8 +76,10 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
                 </Link>
               );
             })}
+            {/* Completa a última semana, para a grade não ficar aberta depois do último dia. */}
+            {Array.from({ length: (7 - ((vazios + dias.length) % 7)) % 7 }, (_, i) => <span key={`f${i}`} />)}
           </CalendarioTeclado>
-          <p className="legenda-calendario">O número em verde mostra quantas reservas confirmadas o dia tem. No teclado, use as setas para andar entre os dias.</p>
+          <p className="legenda-calendario">A borda amarela marca hoje; o número em verde mostra quantas reservas confirmadas o dia tem. No teclado, use as setas para andar entre os dias.</p>
 
           <section className="agenda-dia">
             <h2>{porExtenso(escolhido, { weekday: "long", day: "numeric", month: "long" })}</h2>
@@ -105,7 +107,7 @@ export default async function Auditorio({ searchParams }: { searchParams: Promis
             <h2>Pedir a sala</h2>
             {usuario ? (
               <>
-                <p className="ajuda">Em nome de {usuario.nome}, {usuario.setor} ({usuario.email}). O horário só fica reservado depois que um administrador aprovar.</p>
+                <p className="ajuda">Em nome de {usuario.nome}, {usuario.setor} ({usuario.email}). O horário só fica reservado depois que o Gabinete aprovar.</p>
                 <FormularioPedido key={escolhido} data={escolhido >= atual ? escolhido : atual} minimo={atual} />
               </>
             ) : (

@@ -35,18 +35,18 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Titulo titulo="Tutoriais" texto="Escolha um assunto ou pesquise pelo problema." icone="livro" />
+      <Titulo titulo="Tutoriais" texto="Escolha um assunto ou pesquise pelo problema." />
       <div className="faixa secao colunas">
-        <aside>
+        <aside className="navegacao-lateral">
           <form action="/tutoriais" className="busca" role="search">
             <label htmlFor="q" className="oculto">Buscar tutorial</label>
             <div className="busca-campo">
-              <Icone nome="lupa" />
-              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Pesquisar" maxLength={100} />
-              <button type="submit">Buscar</button>
+              <input id="q" name="q" type="search" key={busca} defaultValue={busca} placeholder="Buscar tutorial" maxLength={100} />
+              <button type="submit"><Icone nome="lupa" /><span className="oculto">Buscar</span></button>
             </div>
           </form>
-          <nav className="assuntos" aria-label="Assuntos">
+          <nav aria-labelledby="titulo-assuntos">
+            <h2 id="titulo-assuntos">Assuntos</h2>
             <Link href="/tutoriais" aria-current={!assunto ? "true" : undefined}>Todos os assuntos</Link>
             {assuntos.map((a) => (
               <Link key={a.id} href={`/tutoriais?assunto=${a.id}`} aria-current={assunto?.id === a.id ? "true" : undefined}>{a.nome}</Link>
@@ -58,7 +58,7 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
           {assuntos.filter((a) => lista.some((t) => t.assuntoId === a.id)).map((a) => (
             <section key={a.id} className="grupo">
               <h2>{a.nome}</h2>
-              <ul className="lista">
+              <ul className="linhas">
                 {lista.filter((t) => t.assuntoId === a.id).map((t) => (
                   <li key={t.id}>
                     <Link href={`/tutoriais/${t.slug}`} className="linha-tutorial">
@@ -67,7 +67,6 @@ export default async function Tutoriais({ searchParams }: { searchParams: Promis
                         {t.videoId && <span className="selo"><Icone nome="video" />Vídeo</span>}
                         {t.pdfArquivo && <span className="selo"><Icone nome="pdf" />PDF</span>}
                       </span>
-                      <Icone nome="seta" className="seta" />
                     </Link>
                   </li>
                 ))}

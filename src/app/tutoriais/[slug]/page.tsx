@@ -44,7 +44,6 @@ export default async function PaginaTutorial({ params }: Parametros) {
     <>
       <Titulo
         titulo={tutorial.titulo}
-        icone="livro"
         trilha={[{ href: "/tutoriais", rotulo: "Tutoriais" }, { href: doAssunto, rotulo: tutorial.assunto }]}
       >
         <p className="selos tutorial-selos">
@@ -60,7 +59,7 @@ export default async function PaginaTutorial({ params }: Parametros) {
           {tutorial.videoId && (
             <>
               <VideoYoutube id={tutorial.videoId} titulo={tutorial.titulo} />
-              <p><a href={`https://www.youtube.com/watch?v=${tutorial.videoId}`} target="_blank" rel="noreferrer" className="voltar">Assistir no YouTube<Icone nome="externo" /></a></p>
+              <p className="ajuda">O vídeo toca aqui mesmo. Se não abrir na sua rede, <a href={`https://www.youtube.com/watch?v=${tutorial.videoId}`} target="_blank" rel="noreferrer" className="link-externo">assista no YouTube<Icone nome="externo" /></a></p>
             </>
           )}
           {temTexto && <Texto conteudo={tutorial.conteudo} />}
@@ -74,7 +73,7 @@ export default async function PaginaTutorial({ params }: Parametros) {
           <p className="acoes-editor">
             {editor && <Link href={`/admin/tutoriais/${tutorial.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
             {temTexto && <BotaoImprimir />}
-            <Link href="/tutoriais" className="voltar"><Icone nome="seta" />Todos os tutoriais</Link>
+            <Link href="/tutoriais" className="voltar">Todos os tutoriais</Link>
           </p>
         </div>
       </article>

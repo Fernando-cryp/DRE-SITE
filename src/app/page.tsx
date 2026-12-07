@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icone, iconeDoAssunto } from "@/components/Icones";
-import { DestaqueNoticia, ItemNoticia } from "@/components/Noticia";
+import { HojeNaDre, situacaoDoAuditorio } from "@/components/HojeNaDre";
+import { DestaqueNoticia, LinhaNoticia } from "@/components/Noticia";
 import { consulta } from "@/db";
 import { config } from "@/lib/config";
 import { jsonLd } from "@/lib/dados-estruturados";
@@ -36,6 +37,7 @@ export default async function Inicio() {
   ]);
   const [principal, ...ultimas] = noticias?.itens ?? [];
   const reservasHoje = reservas?.filter((r) => r.data === dia).length;
+  const avisoDeEditor = !principal && podePublicar(usuario) && noticias;
   // Somente dados oficiais já cadastrados em src/lib/instituicao.ts; campos vazios ficam de fora.
   const orgao = {
     "@type": "GovernmentOrganization",
@@ -51,117 +53,106 @@ export default async function Inicio() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(orgao) }} />
-      <section className="abertura">
+      <section className="abertura" aria-labelledby="titulo-portal">
         <div className="faixa abertura-linha">
           <div>
-            <p className="sobretitulo">Diretoria Regional de Educação</p>
-            <h1>Portal da {instituicao.sigla}</h1>
-            <p className="abertura-texto">Notícias da DRE, tutoriais de TIC, ramais dos setores e reserva do auditório em um só lugar.</p>
+            <h1 id="titulo-portal">Portal da {instituicao.sigla}</h1>
+            <p className="abertura-texto">Notícias, tutoriais de TIC, ramais e reserva do auditório em um só lugar.</p>
           </div>
           <form action="/busca" className="busca busca-grande" role="search" aria-label="Buscar no portal">
             <label htmlFor="busca-geral">O que você procura?</label>
             <div className="busca-campo">
-              <Icone nome="lupa" />
               <input id="busca-geral" name="q" type="search" placeholder="Notícia, tutorial, setor ou ramal" maxLength={100} />
-              <button type="submit">Buscar</button>
+              <button type="submit"><Icone nome="lupa" />Buscar</button>
             </div>
             {assuntos && assuntos.length > 0 && (
-              <ul className="chips" aria-label="Assuntos frequentes">
-                {assuntos.slice(0, 4).map((a) => (
-                  <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`} className="chip">{a.nome}</Link></li>
-                ))}
-              </ul>
+              <div className="atalhos">
+                <span id="atalhos-titulo">Assuntos:</span>
+                <ul aria-labelledby="atalhos-titulo">
+                  {assuntos.slice(0, 4).map((a) => (
+                    <li key={a.id}><Link href={`/tutoriais?assunto=${a.id}`}>{a.nome}</Link></li>
+                  ))}
+                </ul>
+              </div>
             )}
           </form>
         </div>
+        <HojeNaDre dia={dia} reservasHoje={reservasHoje} ultima={principal} telefone={instituicao.telefone} />
       </section>
 
-      {principal ? (
-        <section className="faixa secao" aria-labelledby="titulo-noticias">
-          <div className="secao-cabeca">
-            <h2 id="titulo-noticias">Notícias</h2>
-            <Link href="/noticias" className="link-seta">Todas as notícias<Icone nome="seta" /></Link>
-          </div>
-          <div className="destaques">
-            <DestaqueNoticia noticia={principal} nivel="h3" />
-            {ultimas.length > 0 && (
-              <div className="ultimas">
-                <h3 className="ultimas-titulo">Últimas publicações</h3>
-                {ultimas.map((n) => <ItemNoticia key={n.id} noticia={n} />)}
-              </div>
-            )}
-          </div>
-        </section>
-      ) : (
-        podePublicar(usuario) && noticias && (
-          <div className="faixa secao">
+      <div className={principal || avisoDeEditor ? "faixa secao colunas-inicio" : "faixa secao"}>
+        {principal ? (
+          <section aria-labelledby="titulo-noticias">
+            <div className="secao-cabeca">
+              <h2 id="titulo-noticias">Notícias</h2>
+              <Link href="/noticias">Todas as notícias</Link>
+            </div>
+            <ul className="noticias">
+              <li><DestaqueNoticia noticia={principal} nivel="h3" /></li>
+              {ultimas.map((n) => <li key={n.id}><LinhaNoticia noticia={n} /></li>)}
+            </ul>
+          </section>
+        ) : (
+          avisoDeEditor && (
             <p className="aviso aviso-info">
               Nenhuma notícia publicada ainda. A notícia mais recente aparecerá em destaque aqui.{" "}
               <Link href="/admin/noticias/novo">Publicar a primeira notícia</Link>.
             </p>
-          </div>
-        )
-      )}
+          )
+        )}
 
-      <section className="secao secao-superficie" aria-labelledby="titulo-servicos">
-        <div className="faixa">
+        <section aria-labelledby="titulo-servicos">
           <div className="secao-cabeca">
-            <div>
-              <h2 id="titulo-servicos">Serviços</h2>
-              <p>Acesso rápido ao que você mais usa no dia a dia.</p>
-            </div>
+            <h2 id="titulo-servicos">Serviços</h2>
           </div>
           <ul className="servicos">
-            <li className="servico">
-              <span className="servico-icone"><Icone nome="livro" /></span>
-              <h3>Tutoriais</h3>
-              <p>Passo a passo, vídeos e manuais em PDF para resolver problemas de TIC.</p>
-              {tutoriais && tutoriais.publicados > 0 && (
-                <p className="servico-extra selo selo-azul">{tutoriais.publicados} {tutoriais.publicados === 1 ? "tutorial publicado" : "tutoriais publicados"}</p>
-              )}
-              <Link href="/tutoriais" className="link-seta">Ver tutoriais<Icone nome="seta" /></Link>
-            </li>
-            <li className="servico">
-              <span className="servico-icone"><Icone nome="telefone" /></span>
-              <h3>Ramais</h3>
-              <p>Telefone geral <span className="servico-tel">{instituicao.telefone}</span></p>
-              <form action="/ramais" role="search" className="servico-extra" aria-label="Buscar ramal">
-                <label htmlFor="busca-ramal" className="oculto">Buscar setor ou ramal</label>
-                <div className="busca-campo">
-                  <input id="busca-ramal" name="q" type="search" placeholder="Setor ou número" maxLength={80} />
-                  <button type="submit">Buscar</button>
-                </div>
-              </form>
-              <Link href="/ramais" className="link-seta">Todos os ramais<Icone nome="seta" /></Link>
-            </li>
-            <li className="servico">
-              <span className="servico-icone"><Icone nome="calendario" /></span>
-              <h3>Auditório</h3>
-              <p>Consulte a agenda da sala e peça uma reserva.</p>
-              {reservasHoje !== undefined && (
-                <p className={`servico-extra selo ${reservasHoje ? "selo-amarelo" : "selo-verde"}`}>
-                  {reservasHoje
-                    ? `Hoje: ${reservasHoje} ${reservasHoje === 1 ? "reserva confirmada" : "reservas confirmadas"}`
-                    : "Nenhuma reserva confirmada para hoje"}
+            <li>
+              <Link href="/tutoriais" className="servico">
+                <span className="servico-icone"><Icone nome="livro" /></span>
+                <h3>Tutoriais</h3>
+                <p>
+                  Passo a passo, vídeos e manuais em PDF para resolver problemas de TIC.
+                  {tutoriais && tutoriais.publicados > 0 && (
+                    <> <span className="servico-dado">{tutoriais.publicados} {tutoriais.publicados === 1 ? "tutorial publicado" : "tutoriais publicados"}.</span></>
+                  )}
                 </p>
-              )}
-              <Link href="/auditorio" className="link-seta">Ver agenda<Icone nome="seta" /></Link>
+              </Link>
             </li>
-            <li className="servico">
-              <span className="servico-icone"><Icone nome="ajuda" /></span>
-              <h3>Suporte</h3>
-              <p>Como pedir ajuda à equipe de TIC e o que informar no pedido.</p>
-              <Link href="/suporte" className="link-seta">Abrir suporte<Icone nome="seta" /></Link>
+            <li>
+              <Link href="/ramais" className="servico">
+                <span className="servico-icone"><Icone nome="telefone" /></span>
+                <h3>Ramais</h3>
+                <p>Telefone e ramal de cada setor, com busca por nome ou número.</p>
+              </Link>
+            </li>
+            <li>
+              <Link href="/auditorio" className="servico">
+                <span className="servico-icone"><Icone nome="calendario" /></span>
+                <h3>Auditório</h3>
+                <p>
+                  Agenda da sala e pedido de reserva.
+                  {reservasHoje !== undefined && (
+                    <> <span className="servico-dado">{reservasHoje ? `Hoje: ${situacaoDoAuditorio(reservasHoje)}.` : "Livre hoje."}</span></>
+                  )}
+                </p>
+              </Link>
+            </li>
+            <li>
+              <Link href="/suporte" className="servico">
+                <span className="servico-icone"><Icone nome="ajuda" /></span>
+                <h3>Suporte de TIC</h3>
+                <p>Como pedir ajuda à equipe de TIC e o que informar no pedido.</p>
+              </Link>
             </li>
           </ul>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {assuntos && assuntos.length > 0 && (
         <section className="faixa secao" aria-labelledby="titulo-assuntos">
           <div className="secao-cabeca">
             <h2 id="titulo-assuntos">Tutoriais por assunto</h2>
-            <Link href="/tutoriais" className="link-seta">Todos os tutoriais<Icone nome="seta" /></Link>
+            <Link href="/tutoriais">Todos os tutoriais</Link>
           </div>
           <ul className="chips">
             {assuntos.map((a) => (

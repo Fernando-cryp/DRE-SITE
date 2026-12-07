@@ -3,7 +3,7 @@ import { CancelarReserva, Decidir } from "@/components/FormulariosAdminReserva";
 import { TituloGestao } from "@/components/Gestao";
 import { Icone } from "@/components/Icones";
 import { consulta } from "@/db";
-import { exigirAdministrador } from "@/lib/sessao";
+import { exigirGestorAuditorio } from "@/lib/sessao";
 import { porExtenso } from "@/modules/auditorio/calendario";
 import { confirmadasFuturas, historico, pedidosPendentes, type Reserva, type ReservaHistorico } from "@/modules/auditorio/servico";
 
@@ -37,7 +37,7 @@ function Responsaveis({ r }: { r: ReservaHistorico }) {
 }
 
 export default async function Reservas() {
-  await exigirAdministrador();
+  await exigirGestorAuditorio();
   const [pendentes, confirmadas, encerradas] = await Promise.all([pedidosPendentes(consulta), confirmadasFuturas(consulta), historico(consulta)]);
   return (
     <>

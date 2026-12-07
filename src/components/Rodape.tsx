@@ -6,7 +6,6 @@ export function Rodape({ logado, gestao }: { logado: boolean; gestao: boolean })
   const atendimento = [i.endereco, i.horario, i.email].some(Boolean);
   return (
     <footer className="rodape">
-      <div className="rodape-faixa" aria-hidden="true" />
       <div className="faixa rodape-grade">
         <div className="rodape-marca">
           <strong>{i.sigla}</strong>
@@ -23,6 +22,7 @@ export function Rodape({ logado, gestao }: { logado: boolean; gestao: boolean })
           <ul className="rodape-links">
             <li><Link href="/noticias">Notícias</Link></li>
             <li><Link href="/tutoriais">Tutoriais</Link></li>
+            <li><Link href="/manuais">Manuais</Link></li>
             <li><Link href="/ramais">Ramais</Link></li>
             <li><Link href="/auditorio">Auditório</Link></li>
             <li><Link href="/suporte">Suporte</Link></li>
@@ -60,7 +60,7 @@ export function Rodape({ logado, gestao }: { logado: boolean; gestao: boolean })
         </nav>
       </div>
       <div className="faixa rodape-base">
-        <span>© {new Date().getFullYear()} {i.sigla} · {i.vinculo}</span>
+        <span>© {new Date().getFullYear()} {i.sigla}, {i.vinculo}</span>
         <span>Portal mantido pela equipe de TIC da DRE.</span>
       </div>
     </footer>

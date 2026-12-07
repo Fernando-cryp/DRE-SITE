@@ -1,14 +1,15 @@
 /* ==========================================================================
    Portal DRE Pirituba/Jaraguá: fundamentos visuais
-   Base branca, azul institucional como identidade, neutros para superfícies,
-   verde para situações positivas e amarelo só para detalhes e alertas.
+   Base branca, azul institucional como identidade, névoa para superfícies,
+   verde para situações positivas e amarelo só para marcar "hoje" e alertas.
+   Fase 3: sem degradês nem sombras decorativas; listas com linhas no lugar de cartões.
    ========================================================================== */
 :root {
   /* Neutros */
   --branco: #ffffff;
-  --superficie: #f5f7fa;
+  --superficie: #f2f5f9; /* névoa: cabeçalho das páginas internas e fundos discretos */
   --superficie-2: #edf1f6;
-  --borda: #e1e7ef;
+  --borda: #d6dee8;
   --borda-forte: #c9d3df;
   --texto: #101b2d;
   --texto-suave: #4a5a70;
@@ -35,10 +36,11 @@
 
   /* Forma */
   --raio-p: 6px;
-  --raio: 10px;
-  --raio-g: 16px;
-  --sombra-1: 0 1px 2px rgb(16 27 45 / .05);
-  --sombra-2: 0 1px 2px rgb(16 27 45 / .04), 0 4px 14px rgb(16 27 45 / .06);
+  --raio: 6px;
+  --raio-g: 8px;
+  /* Sombra só no que flutua sobre a página (topo rolado, menu aberto, janela de acesso). */
+  --sombra-1: none;
+  --sombra-2: 0 1px 3px rgb(16 27 45 / .08);
   --sombra-3: 0 2px 6px rgb(16 27 45 / .06), 0 14px 32px rgb(16 27 45 / .11);
   --largura: 76rem;
   --saida: cubic-bezier(0.22, 1, 0.36, 1);
@@ -74,7 +76,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--azul); width: 
 
 .faixa { width: min(var(--largura), 100% - 2rem); margin-inline: auto; }
 .secao { padding-block: clamp(2rem, 4vw, 3.25rem); }
-.secao-superficie { background: var(--superficie); border-block: 1px solid var(--borda); }
+.secao + .secao { padding-top: 0; }
 .oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pular { position: absolute; left: -999px; top: .5rem; z-index: 50; }
 .pular:focus { left: 1rem; background: var(--branco); color: var(--azul); padding: .6rem 1rem; border-radius: var(--raio-p); box-shadow: var(--sombra-3); font-weight: 650; }
@@ -83,7 +85,6 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--azul); width: 
 .ajuda { color: var(--texto-suave); font-size: .95rem; }
 .ajuda:not(:first-child) { margin-top: .75rem; }
 .data { color: var(--texto-fraco); font-size: .9rem; font-variant-numeric: tabular-nums; }
-.sobretitulo { color: var(--azul); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

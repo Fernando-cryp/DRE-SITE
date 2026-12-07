@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Icone, type NomeIcone } from "./Icones";
 
 export type Passo = { href?: string; rotulo: string };
 
@@ -23,22 +22,17 @@ export function Trilha({ passos }: { passos: Passo[] }) {
   );
 }
 
-/** Cabeçalho das páginas internas: trilha de navegação, ícone, título, descrição e, se houver, um complemento. */
-export function Titulo({ titulo, texto, icone, trilha, children }: {
-  titulo: string; texto?: string; icone?: NomeIcone; trilha?: Passo[]; children?: ReactNode;
+/** Cabeçalho das páginas internas: trilha de navegação, título, descrição e, se houver, um complemento. */
+export function Titulo({ titulo, texto, trilha, children }: {
+  titulo: string; texto?: string; trilha?: Passo[]; children?: ReactNode;
 }) {
   return (
     <div className="cabecalho-pagina">
       <div className="faixa">
         <Trilha passos={[...(trilha ?? []), { rotulo: titulo }]} />
-        <div className="cabecalho-pagina-linha">
-          {icone && <span className="cabecalho-pagina-icone"><Icone nome={icone} /></span>}
-          <div>
-            <h1>{titulo}</h1>
-            {texto && <p>{texto}</p>}
-            {children}
-          </div>
-        </div>
+        <h1>{titulo}</h1>
+        {texto && <p>{texto}</p>}
+        {children}
       </div>
     </div>
   );

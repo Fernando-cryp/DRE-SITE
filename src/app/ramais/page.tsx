@@ -31,7 +31,7 @@ export default async function Ramais({ searchParams }: { searchParams: Promise<{
 
   return (
     <>
-      <Titulo titulo="Ramais" texto={`Telefone geral da DRE: ${instituicao.telefone}`} icone="telefone" />
+      <Titulo titulo="Ramais" texto={`Telefone geral da DRE: ${instituicao.telefone}`} />
       <div className="faixa secao ramais">
         <form action="/ramais" className="busca" role="search">
           <label htmlFor="q" className="oculto">Buscar setor ou ramal</label>

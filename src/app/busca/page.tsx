@@ -33,7 +33,7 @@ export default async function Busca({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <Titulo titulo="Buscar no portal" texto="Pesquise ao mesmo tempo em assuntos, notícias, tutoriais e ramais." icone="lupa" />
+      <Titulo titulo="Buscar no portal" texto="Pesquise ao mesmo tempo em assuntos, notícias, tutoriais e ramais." />
       <div className="faixa secao">
         <form action="/busca" className="busca busca-grande busca-pagina" role="search">
           <label htmlFor="busca-pagina" className="oculto">Termo de busca</label>

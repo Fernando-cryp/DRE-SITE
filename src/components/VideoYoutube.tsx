@@ -1,35 +1,17 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { Icone } from "./Icones";
-
 /**
- * O vídeo do YouTube só é carregado quando a pessoa pede: a página abre mais rápido
- * e o YouTube não é contatado por quem só veio ler o tutorial.
+ * Player do YouTube dentro da própria página: o vídeo toca aqui, sem abrir o YouTube.
+ * `loading="lazy"` adia o carregamento até o player chegar perto da tela, e o domínio
+ * youtube-nocookie.com não grava cookies de rastreamento antes de a pessoa dar o play.
  */
 export function VideoYoutube({ id, titulo }: { id: string; titulo: string }) {
-  const [ativo, setAtivo] = useState(false);
-  const quadro = useRef<HTMLIFrameElement>(null);
-  // O botão some ao clicar: o foco vai para o vídeo, e não para o início da página.
-  useEffect(() => { if (ativo) quadro.current?.focus(); }, [ativo]);
-
-  if (ativo) {
-    return (
-      <iframe
-        ref={quadro}
-        className="video"
-        src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
-        title={`Vídeo: ${titulo}`}
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-        referrerPolicy="strict-origin-when-cross-origin"
-      />
-    );
-  }
   return (
-    <button type="button" className="video video-capa" onClick={() => setAtivo(true)}>
-      <span className="video-capa-icone"><Icone nome="video" /></span>
-      <span className="video-capa-texto">Assistir ao vídeo</span>
-      <small>O vídeo é carregado do YouTube ao clicar.</small>
-    </button>
+    <iframe
+      className="video"
+      src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`}
+      title={`Vídeo: ${titulo}`}
+      loading="lazy"
+      allow="encrypted-media; picture-in-picture; fullscreen"
+      referrerPolicy="strict-origin-when-cross-origin"
+    />
   );
 }

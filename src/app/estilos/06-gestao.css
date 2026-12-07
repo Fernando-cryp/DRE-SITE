@@ -96,3 +96,6 @@
 .previa[open] summary { border-bottom: 1px solid var(--borda); }
 .previa-conteudo { padding: 1rem 1.25rem 1.25rem; max-height: 32rem; overflow: auto; }
 .previa-titulo { font-size: 1.6rem; margin-bottom: .75rem; color: var(--azul-950); }
+
+/* Dois campos lado a lado, que empilham em telas estreitas */
+.campos-duplos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }

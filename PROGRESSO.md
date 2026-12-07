@@ -226,3 +226,39 @@ regressão · histórico conferido no banco real em transação somente leitura 
 
 **Ainda pendente**: conferir com login a prévia/aviso da notícia e o histórico de reservas; o aviso ao sair
 não cobre Voltar/Avançar do navegador; a linha do tempo só foi vista com horários de exemplo (não há reserva confirmada).
+
+## Fase 3 do plano de melhorias: nova identidade visual (03/12/2026)
+
+Ramo `fase-3` (a partir de `fase-2`), ainda sem commit. A proposta foi aprovada a partir da prévia em
+`docs/previa-fase-3/index.html`.
+
+| Item | O que mudou |
+|---|---|
+| Fundamentos | Sem degradês nem sombras decorativas: sombra só no que flutua (topo rolado, menu, janela de acesso). Raio de 6 px e 8 px. Borda `#d6dee8`, superfície névoa `#f2f5f9`. Nenhum rótulo em caixa alta (rodapé, tabelas, contatos, categoria). |
+| Início | Abertura em azul-noite liso com a busca e atalhos de assuntos. Faixa **Hoje na DRE** (`HojeNaDre`): data, situação do auditório, última notícia e telefone geral; cada item só aparece se o dado carregou. Notícias em lista com a data numa coluna própria. Serviços em lista: o item inteiro é o link, com um dado real (tutoriais publicados, auditório livre hoje). |
+| Notícias | Busca e categorias na navegação lateral (como em tutoriais); lista com coluna de data (`LinhaNoticia`); a mais recente em destaque. |
+| Notícia | Cabeçalho das páginas internas (trilha, título, categoria e data); texto alinhado à esquerda; "Mais notícias" em lista. |
+| Páginas internas | `Titulo` sem o ícone decorativo; cabeçalho liso em névoa. Tutoriais em lista com linhas. Ramais sem caixa nem caixa alta, alinhado à esquerda. Calendário em grade única: hoje com borda superior amarela, dia escolhido em azul, última semana completa. |
+| Links | Sem setas "→"; links sublinhados (inclusive "Todas as notícias", "Todos os tutoriais"). O ícone de "Assistir no YouTube" deixou de aparecer girado. |
+| Rodapé | Sem a faixa azul/amarela; títulos em frase normal; "©… DRE Pirituba/Jaraguá, Prefeitura de São Paulo". |
+
+**Testes novos** (`tests/identidade.test.tsx`): coluna de data, situação do auditório, faixa Hoje com e sem
+dados, linha de notícia.
+
+**Mudança de atalho**: a busca de ramal que ficava no cartão "Ramais" do início saiu; a busca geral do início
+procura ramais e o telefone geral está na faixa Hoje. A gestão (telas com login) não foi redesenhada: herda só os
+novos tokens (bordas, raios e sombras).
+
+## Pedidos de 07/12/2026: Gabinete no auditório, página Manuais e vídeos
+
+| Item | O que mudou |
+|---|---|
+| Gabinete | Contas com o setor "Gabinete" (maiúsculas/acentos indiferentes; também "Gabinete do ...") entram automaticamente na gestão do **Auditório**: pedidos, aprovar/recusar, cancelar e histórico. Administradores (TIC) continuam com o mesmo acesso. Regra em `ehDoGabinete`/`gereAuditorio` (`modules/usuarios/servico.ts`), conferida nas páginas e nas ações (`exigirGestorAuditorio`). "Assessoria de Gabinete" **não** entra. Na aprovação de cadastro aparece um aviso quando o setor é Gabinete. Textos do auditório: "o Gabinete confirma". |
+| Manuais | Nova página `/manuais` (menu, rodapé, sitemap) com os links das ferramentas (EOL, SED...) e um e-mail de atendimento opcional por ferramenta (para a futura caixa compartilhada). Cadastro em Gestão → Manuais (administrador ou editor TIC). Só aceita links http(s). Nova migração `0010_manuais.sql` (só cria a tabela, começa vazia). |
+| PDF nos manuais | Cada ferramenta pode ter um **PDF explicativo** (até 20 MB, mesmo armazenamento e validação dos PDFs de tutoriais), com "Ver PDF" e "Baixar" na página pública (`/manuais/[id]/pdf`). O link de acesso passa a ser opcional quando há PDF. Migração `0011_manuais_pdf.sql` (duas colunas novas, aplicada). Trocar, remover ou excluir apaga o arquivo antigo do disco. |
+| Vídeos | O player do YouTube aparece pronto na página do tutorial (antes era preciso clicar em "Assistir ao vídeo"); o link do YouTube ficou só como alternativa. |
+
+**Resultados**: typecheck OK · `npm test` 50/50 · build OK · migrações 0010 e 0011 aplicadas · vídeo tocando na página (Edge) · `/manuais` e menu conferidos.
+
+**Pendente**: cadastrar os links oficiais do EOL e da SED; conferir com
+uma conta do Gabinete. A caixa de e-mail compartilhada é criada fora do portal; quando existir, basta preencher o campo.

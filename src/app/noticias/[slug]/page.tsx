@@ -5,9 +5,9 @@ import { cache } from "react";
 import { BotaoImprimir } from "@/components/BotaoImprimir";
 import { Compartilhar } from "@/components/Compartilhar";
 import { Icone } from "@/components/Icones";
-import { CapaNoticia, CartaoNoticia, dataDaNoticia, enderecoDaCapa, enderecoDaNoticia } from "@/components/Noticia";
+import { CapaNoticia, dataDaNoticia, enderecoDaCapa, enderecoDaNoticia, LinhaNoticia } from "@/components/Noticia";
 import { Texto } from "@/components/Texto";
-import { Trilha } from "@/components/Titulo";
+import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
 import { config } from "@/lib/config";
 import { jsonLd } from "@/lib/dados-estruturados";
@@ -67,46 +67,39 @@ export default async function PaginaNoticia({ params }: Parametros) {
   return (
     <>
       {artigo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(artigo) }} />}
-      <article className="faixa secao">
-        <div className="artigo">
-          <Trilha passos={[{ href: "/noticias", rotulo: "Notícias" }, { href: `/noticias?categoria=${noticia.categoriaId}`, rotulo: noticia.categoria }]} />
-          {estado !== "publicada" && <p className="aviso" role="note">{avisos[estado]}</p>}
-          <header className="artigo-cabeca">
-            <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="etiqueta">{noticia.categoria}</Link>
-            <h1>{noticia.titulo}</h1>
-            <p className="meta">
-              <Icone nome="calendario" />
-              <span>Publicada em <time dateTime={noticia.data}>{dataDaNoticia(noticia.data)}</time></span>
-            </p>
-          </header>
-        </div>
-        {noticia.capa && (
-          <div className="artigo-largo">
-            <div className="artigo-capa"><CapaNoticia noticia={noticia} sizes="(max-width: 58rem) 100vw, 928px" prioridade /></div>
+      <article>
+        <Titulo titulo={noticia.titulo} trilha={[{ href: "/noticias", rotulo: "Notícias" }, { href: `/noticias?categoria=${noticia.categoriaId}`, rotulo: noticia.categoria }]}>
+          <p className="artigo-meta">
+            <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="categoria">{noticia.categoria}</Link>
+            <span>Publicada em <time dateTime={noticia.data}>{dataDaNoticia(noticia.data)}</time></span>
+          </p>
+        </Titulo>
+        <div className="faixa secao">
+          <div className="leitura">
+            {estado !== "publicada" && <p className="aviso" role="note">{avisos[estado]}</p>}
+            {noticia.capa && (
+              <div className="artigo-capa"><CapaNoticia noticia={noticia} sizes="(max-width: 46rem) 100vw, 736px" prioridade /></div>
+            )}
+            <div className="texto-corrido"><Texto conteudo={noticia.texto} /></div>
+            <footer className="artigo-rodape">
+              {estado === "publicada" ? <Compartilhar url={endereco} titulo={noticia.titulo} /> : <span />}
+              <div className="acoes-editor">
+                {editor && <Link href={`/admin/noticias/${noticia.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
+                <BotaoImprimir />
+                <Link href="/noticias" className="voltar">Todas as notícias</Link>
+              </div>
+            </footer>
           </div>
-        )}
-        <div className="artigo">
-          <div className="texto-corrido"><Texto conteudo={noticia.texto} /></div>
-          <footer className="artigo-rodape">
-            {estado === "publicada" ? <Compartilhar url={endereco} titulo={noticia.titulo} /> : <span />}
-            <div className="acoes-editor" style={{ margin: 0 }}>
-              {editor && <Link href={`/admin/noticias/${noticia.id}`} className="botao botao-claro"><Icone nome="editar" />Editar</Link>}
-              <BotaoImprimir />
-              <Link href="/noticias" className="voltar"><Icone nome="seta" />Todas as notícias</Link>
-            </div>
-          </footer>
         </div>
       </article>
 
       {outras.length > 0 && (
-        <section className="secao secao-superficie" aria-labelledby="relacionadas">
-          <div className="faixa">
-            <div className="secao-cabeca">
-              <h2 id="relacionadas">Mais notícias de {noticia.categoria}</h2>
-              <Link href={`/noticias?categoria=${noticia.categoriaId}`} className="link-seta">Ver todas<Icone nome="seta" /></Link>
-            </div>
-            <div className="grade-noticias">{outras.map((n) => <CartaoNoticia key={n.id} noticia={n} />)}</div>
+        <section className="faixa secao relacionadas" aria-labelledby="relacionadas">
+          <div className="secao-cabeca">
+            <h2 id="relacionadas">Mais notícias de {noticia.categoria}</h2>
+            <Link href={`/noticias?categoria=${noticia.categoriaId}`}>Ver todas</Link>
           </div>
+          <ul className="noticias">{outras.map((n) => <li key={n.id}><LinhaNoticia noticia={n} /></li>)}</ul>
         </section>
       )}
     </>

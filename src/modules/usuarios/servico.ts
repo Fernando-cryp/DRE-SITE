@@ -39,6 +39,19 @@ export async function criarUsuario(
   return Number(linha.id);
 }
 
+/**
+ * Setor Gabinete: quem é do Gabinete cuida da agenda do auditório (aprovar, recusar e cancelar reservas)
+ * automaticamente, sem papel extra. Aceita "Gabinete", "GABINETE", "Gabinete do Diretor"...
+ */
+export function ehDoGabinete(setor: string) {
+  const s = setor.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+  return /^gabinete\b/.test(s);
+}
+
+/** Pode gerir o auditório: administradores (TIC) e o setor Gabinete. */
+export const gereAuditorio = (u: Pick<Usuario, "administrador" | "setor"> | null) =>
+  Boolean(u && (u.administrador || ehDoGabinete(u.setor)));
+
 /** Booleano vindo do PostgreSQL (true ou "t", conforme o driver). Usado por todos os módulos. */
 export const sim = (v: unknown) => v === true || v === "t";
 

@@ -19,7 +19,7 @@ export default async function Suporte() {
   const temCanais = Boolean(suporte.email || suporte.chamados || suporte.horario);
   return (
     <>
-      <Titulo titulo="Central de suporte" texto="Comece pelo assunto do problema. Muitos casos já têm um tutorial com a solução." icone="ajuda" />
+      <Titulo titulo="Central de suporte" texto="Comece pelo assunto do problema. Muitos casos já têm um tutorial com a solução." />
       <div className="faixa secao">
         <h2 className="oculto">Assuntos</h2>
         <ul className="temas">

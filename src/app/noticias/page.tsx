@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AcoesEditor } from "@/components/AcoesEditor";
 import { Icone } from "@/components/Icones";
-import { CartaoNoticia, DestaqueNoticia } from "@/components/Noticia";
+import { DestaqueNoticia, LinhaNoticia } from "@/components/Noticia";
 import { Paginacao } from "@/components/Paginacao";
 import { Titulo } from "@/components/Titulo";
 import { consulta } from "@/db";
@@ -37,7 +37,7 @@ export default async function Noticias({ searchParams }: { searchParams: Promise
   const editor = podePublicar(usuario);
   const filtrado = Boolean(escolhida || busca);
   const destaque = !filtrado && resultado.pagina === 1 ? resultado.itens[0] : undefined;
-  const cartoes = destaque ? resultado.itens.slice(1) : resultado.itens;
+  const demais = destaque ? resultado.itens.slice(1) : resultado.itens;
 
   const endereco = (mudanca: { categoria?: number | null; pagina?: number }) => {
     const p = new URLSearchParams();
@@ -51,60 +51,57 @@ export default async function Noticias({ searchParams }: { searchParams: Promise
 
   return (
     <>
-      <Titulo titulo="Notícias" texto="Comunicados, informes e novidades da DRE Pirituba/Jaraguá." icone="jornal" />
-      <div className="faixa secao">
-        {editor && (
-          <AcoesEditor novo={{ href: "/admin/noticias/novo", rotulo: "Nova notícia" }} gerenciar={{ href: "/admin/noticias", rotulo: "Gerenciar notícias" }} />
-        )}
-
-        <div className="ferramentas">
+      <Titulo titulo="Notícias" texto="Comunicados, informes e novidades da DRE Pirituba/Jaraguá." />
+      <div className="faixa secao colunas">
+        <aside className="navegacao-lateral">
           <form action="/noticias" className="busca" role="search">
             <label htmlFor="busca-noticias" className="oculto">Buscar notícias</label>
             {escolhida && <input type="hidden" name="categoria" value={escolhida.id} />}
             <div className="busca-campo">
-              <Icone nome="lupa" />
-              <input id="busca-noticias" name="q" type="search" key={busca} defaultValue={busca} placeholder="Buscar por palavra, assunto ou título" maxLength={100} />
-              <button type="submit">Buscar</button>
+              <input id="busca-noticias" name="q" type="search" key={busca} defaultValue={busca} placeholder="Buscar notícias" maxLength={100} />
+              <button type="submit"><Icone nome="lupa" /><span className="oculto">Buscar</span></button>
             </div>
           </form>
           {categorias.length > 0 && (
-            <nav className="filtros" aria-label="Filtrar por categoria">
+            <nav aria-labelledby="titulo-categorias">
+              <h2 id="titulo-categorias">Categorias</h2>
               <Link href={endereco({ categoria: null })} aria-current={!escolhida ? "true" : undefined}>Todas</Link>
               {categorias.map((c) => (
                 <Link key={c.id} href={endereco({ categoria: c.id })} aria-current={escolhida?.id === c.id ? "true" : undefined}>{c.nome}</Link>
               ))}
             </nav>
           )}
+        </aside>
+
+        <div>
+          {editor && (
+            <AcoesEditor novo={{ href: "/admin/noticias/novo", rotulo: "Nova notícia" }} gerenciar={{ href: "/admin/noticias", rotulo: "Gerenciar notícias" }} />
+          )}
+          {filtrado && (
+            <p className="resultado-info" role="status">
+              <strong>{resultado.total}</strong> {resultado.total === 1 ? "notícia encontrada" : "notícias encontradas"}
+              {busca && <> para “{busca}”</>}{escolhida && <> em {escolhida.nome}</>}.{" "}
+              <Link href="/noticias">Limpar filtros</Link>
+            </p>
+          )}
+
+          {resultado.itens.length === 0 ? (
+            <div className="vazio">
+              <Icone nome={filtrado ? "lupa" : "jornal"} />
+              <strong>{filtrado ? "Nenhuma notícia encontrada" : "Nenhuma notícia publicada ainda"}</strong>
+              {filtrado
+                ? <p>Tente outras palavras ou <Link href="/noticias">veja todas as notícias</Link>.</p>
+                : <p>Os comunicados da DRE aparecerão aqui assim que forem publicados.</p>}
+            </div>
+          ) : (
+            <ul className="noticias">
+              {destaque && <li><DestaqueNoticia noticia={destaque} /></li>}
+              {demais.map((n) => <li key={n.id}><LinhaNoticia noticia={n} nivel="h2" /></li>)}
+            </ul>
+          )}
+
+          <Paginacao pagina={resultado.pagina} paginas={resultado.paginas} endereco={(p) => endereco({ pagina: p })} />
         </div>
-
-        {filtrado && (
-          <p className="resultado-info" role="status">
-            <strong>{resultado.total}</strong> {resultado.total === 1 ? "notícia encontrada" : "notícias encontradas"}
-            {busca && <> para “{busca}”</>}{escolhida && <> em {escolhida.nome}</>}.{" "}
-            <Link href="/noticias">Limpar filtros</Link>
-          </p>
-        )}
-
-        {resultado.itens.length === 0 ? (
-          <div className="vazio">
-            <Icone nome={filtrado ? "lupa" : "jornal"} />
-            <strong>{filtrado ? "Nenhuma notícia encontrada" : "Nenhuma notícia publicada ainda"}</strong>
-            {filtrado
-              ? <p>Tente outras palavras ou <Link href="/noticias">veja todas as notícias</Link>.</p>
-              : <p>Os comunicados da DRE aparecerão aqui assim que forem publicados.</p>}
-          </div>
-        ) : (
-          <div className="pilha">
-            {destaque && <DestaqueNoticia noticia={destaque} />}
-            {cartoes.length > 0 && (
-              <section aria-label={destaque ? "Mais notícias" : "Notícias"}>
-                <div className="grade-noticias">{cartoes.map((n) => <CartaoNoticia key={n.id} noticia={n} />)}</div>
-              </section>
-            )}
-          </div>
-        )}
-
-        <Paginacao pagina={resultado.pagina} paginas={resultado.paginas} endereco={(p) => endereco({ pagina: p })} />
       </div>
     </>
   );

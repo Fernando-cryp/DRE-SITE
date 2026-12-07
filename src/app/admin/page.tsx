@@ -6,9 +6,10 @@ import { consulta } from "@/db";
 import { exigirGestao } from "@/lib/sessao";
 import { confirmadasFuturas, pedidosPendentes } from "@/modules/auditorio/servico";
 import { contagem as contagemNoticias } from "@/modules/noticias/servico";
+import { listar as listarManuais } from "@/modules/manuais/servico";
 import { listar as listarRamais } from "@/modules/ramais/servico";
 import { contagem as contagemDeTutoriais } from "@/modules/tutoriais/servico";
-import { cadastrosPendentes, listarContas } from "@/modules/usuarios/servico";
+import { cadastrosPendentes, gereAuditorio, listarContas } from "@/modules/usuarios/servico";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Visão geral" };
@@ -20,12 +21,15 @@ export default async function Painel() {
   const u = await exigirGestao();
   const noticias = u.administrador || u.editorNoticias;
   const tic = u.administrador || u.editorTic;
-  const [n, tutoriais, ramais, pedidos, confirmadas, cadastros, contas] = await Promise.all([
+  const auditorio = gereAuditorio(u);
+  const [n, tutoriais, ramais, manuais, pedidos, confirmadas, cadastros, contas] = await Promise.all([
     noticias ? contagemNoticias(consulta) : null,
     tic ? contagemDeTutoriais(consulta) : null,
     tic ? listarRamais(consulta) : null,
-    u.administrador ? pedidosPendentes(consulta) : null,
-    u.administrador ? confirmadasFuturas(consulta) : null,
+    // Antes de aplicar a migração 0010 a tabela não existe: o painel abre mesmo assim.
+    tic ? listarManuais(consulta).catch(() => null) : null,
+    auditorio ? pedidosPendentes(consulta) : null,
+    auditorio ? confirmadasFuturas(consulta) : null,
     u.administrador ? cadastrosPendentes(consulta) : null,
     u.administrador ? listarContas(consulta) : null,
   ]);
@@ -40,6 +44,7 @@ export default async function Painel() {
     numeros: [{ rotulo: "publicados", valor: tutoriais.publicados, tom: "ok" }, { rotulo: "rascunhos", valor: tutoriais.rascunhos }],
   });
   if (ramais) areas.push({ titulo: "Ramais", icone: "telefone", href: "/admin/ramais", numeros: [{ rotulo: "setores cadastrados", valor: ramais.length }] });
+  if (manuais) areas.push({ titulo: "Manuais", icone: "janela", href: "/admin/manuais", numeros: [{ rotulo: "ferramentas cadastradas", valor: manuais.length }] });
   if (pedidos && confirmadas) areas.push({
     titulo: "Auditório", icone: "calendario", href: "/admin/reservas",
     numeros: [{ rotulo: "aguardando análise", valor: pedidos.length, tom: pedidos.length ? "alerta" : undefined }, { rotulo: "reservas futuras", valor: confirmadas.length }],

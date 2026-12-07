@@ -45,7 +45,7 @@ export function TituloGestao({ titulo, texto, voltar, children }: {
   return (
     <header className="gestao-titulo">
       <div>
-        {voltar && <Link href={voltar.href} className="voltar"><Icone nome="seta" />{voltar.rotulo}</Link>}
+        {voltar && <Link href={voltar.href} className="voltar">{voltar.rotulo}</Link>}
         <h1>{titulo}</h1>
         {texto && <p>{texto}</p>}
       </div>
