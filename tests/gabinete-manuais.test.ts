@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { enderecoValido, salvar, validar } from "../src/modules/manuais/servico.ts";
+import { enderecoValido, porCategoria, salvar, tipoDeArquivo, validar } from "../src/modules/manuais/servico.ts";
 import { ehDoGabinete, gereAuditorio } from "../src/modules/usuarios/servico.ts";
 
 test("setor Gabinete gere o auditório; administradores (TIC) continuam com acesso", () => {
@@ -21,7 +21,7 @@ test("manuais: só aceita links http(s) completos", () => {
 
 test("manuais: valida e padroniza antes de gravar", async () => {
   const base = { nome: "  EOL  ", descricao: " Escola  On-Line ", endereco: "https://exemplo.sp.gov.br", email: "" };
-  assert.deepEqual(validar(base), { nome: "EOL", descricao: "Escola On-Line", endereco: "https://exemplo.sp.gov.br/", email: "" });
+  assert.deepEqual(validar(base), { nome: "EOL", categoria: "", descricao: "Escola On-Line", endereco: "https://exemplo.sp.gov.br/", email: "" });
   assert.equal(validar({ ...base, email: " Caixa@Exemplo.SP.gov.br " }).email, "caixa@exemplo.sp.gov.br");
   assert.throws(() => validar({ ...base, nome: " " }), /nome/);
   assert.throws(() => validar({ ...base, endereco: "javascript:alert(1)" }), /link/);
@@ -30,7 +30,7 @@ test("manuais: valida e padroniza antes de gravar", async () => {
   const gravados: unknown[][] = [];
   const q = async (sql: string, v: unknown[] = []) => { if (sql.startsWith("INSERT")) gravados.push(v); return []; };
   await salvar(q, base);
-  assert.deepEqual(gravados, [["EOL", "Escola On-Line", "https://exemplo.sp.gov.br/", "", "", ""]]);
+  assert.deepEqual(gravados, [["EOL", "Escola On-Line", "https://exemplo.sp.gov.br/", "", "", "", ""]]);
   const repetido = async (sql: string) => (sql.startsWith("SELECT") ? [{ id: 9 }] : []);
   await assert.rejects(salvar(repetido, base), /já está na lista/);
 });
@@ -44,7 +44,7 @@ test("manuais: PDF explicativo opcional; sem link, o PDF é obrigatório", async
   const gravados: unknown[][] = [];
   const vazio = async (sql: string, v: unknown[] = []) => { if (sql.startsWith("INSERT")) gravados.push(v); return []; };
   assert.equal(await salvar(vazio, semLink, { pdf }), null);
-  assert.deepEqual(gravados, [["SED", "", "", "", pdf.arquivo, "guia.pdf"]]);
+  assert.deepEqual(gravados, [["SED", "", "", "", pdf.arquivo, "guia.pdf", ""]]);
 
   // Edição: trocar ou remover o PDF devolve o arquivo antigo para ser apagado do disco.
   const antigo = "22222222-2222-2222-2222-222222222222.pdf";
@@ -64,4 +64,24 @@ test("manuais: PDF explicativo opcional; sem link, o PDF é obrigatório", async
   assert.equal(atualizados.at(-1)![5], "");
   // Sem link, não dá para remover o único PDF.
   await assert.rejects(salvar(q, { ...dados, endereco: "" }, { remover: true }), /link de acesso ou envie um PDF/);
+});
+
+test("manuais: categoria opcional, padronizada e limitada", () => {
+  const base = { nome: "SEI", descricao: "", endereco: "https://sei.prefeitura.sp.gov.br", email: "" };
+  assert.equal(validar(base).categoria, "", "sem categoria continua valendo");
+  assert.equal(validar({ ...base, categoria: "  EOL:   alunos e turmas " }).categoria, "EOL: alunos e turmas");
+  assert.throws(() => validar({ ...base, categoria: "x".repeat(41) }), /categoria/);
+});
+
+test("manuais: agrupa por categoria na ordem da lista; sem categoria vai para Outras ferramentas", () => {
+  const m = (id: number, categoria: string) => ({ id, nome: `M${id}`, categoria, descricao: "", endereco: "", email: "", pdfArquivo: null, pdfNome: null });
+  const grupos = porCategoria([m(1, ""), m(2, "EOL"), m(3, "EOL"), m(4, "SEI")]);
+  assert.deepEqual(grupos.map((g) => [g.categoria, g.itens.map((i) => i.id)]), [["Outras ferramentas", [1]], ["EOL", [2, 3]], ["SEI", [4]]]);
+});
+
+test("manuais: link direto para arquivo do Office vira botão de baixar", () => {
+  assert.equal(tipoDeArquivo("https://exemplo.com.br/a/Tutorial.pptx"), "PPTX");
+  assert.equal(tipoDeArquivo("https://exemplo.com.br/planilha.XLSM"), "XLSM");
+  assert.equal(tipoDeArquivo("https://sei.prefeitura.sp.gov.br/"), null);
+  assert.equal(tipoDeArquivo("não é link"), null);
 });

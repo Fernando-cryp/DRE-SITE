@@ -310,3 +310,26 @@ Sem mudança em banco, tabelas ou migrações; nenhuma funcionalidade removida. 
 Esc e devolve o foco ao botão.
 
 **Pendente do usuário**: dados oficiais da DRE (endereço, horário, e-mail) para o rodapé.
+
+## Manuais de sistemas da SME, com categorias (07/12/2026)
+
+Ramo `manuais-categorias`. Pedido: trazer para a página Manuais os manuais da wiki pública da DRE São Miguel
+(https://dresaomiguel.com.br/wiki/), de forma simples e bem escrita. Decisões do usuário: **só manuais de sistemas**,
+**com categorias** e **PDF copiado para o portal** (ou link oficial).
+
+- **Banco (aprovado)**: migração `0012_manuais_categoria.sql`, que só acrescenta `categoria text NOT NULL DEFAULT ''`. Aplicada.
+- **Página /manuais**: busca e categorias na lateral (com contagem), um bloco por categoria e filtro `?categoria=`.
+  Os botões são "Acessar" (link), "Ver PDF"/"Baixar" (PDF guardado aqui) e "Baixar DOCX/PPTX/XLSX" (arquivo do Office na origem).
+  No fim da página, uma nota indica a origem (materiais da SME, parte reunida a partir da wiki da DRE São Miguel).
+- **Gestão > Manuais**: campo Categoria com sugestões das já usadas; a lista fica agrupada em blocos recolhíveis.
+- **Importação** (`scripts/importar-manuais-sme.ts`, pode rodar de novo sem duplicar): **88 itens em 10 categorias**.
+  As categorias são EOL: alunos e turmas (16), EOL: servidores e atribuição (31), SEI (7), SIG Escola e PTRF (5),
+  Sistema Presença (8), Censo Escolar (4), PDDE Interativo (4), Portal de Suporte (5), Bens Patrimoniais (3) e SUPRI (4).
+  73 PDFs foram baixados e guardados em `uploads` (cerca de 85 MB: **inclua no backup**). Legislação e acessos apontam para o
+  site oficial da Prefeitura. Arquivos do Office e um PDF acima de 20 MB apontam para a origem.
+- **Ficou de fora**: circulares, setores, contatos e orientações próprias da DRE São Miguel; formulários de RH
+  (licenças, aposentadoria etc., que dependem de confirmar se o fluxo aqui é o mesmo); legislação de verbas.
+- **Textos**: nomes e descrições reescritos a partir do título e da data de cada documento na origem, sem informação nova.
+
+**Verificação**: typecheck ok; `npm test` 53/53 (3 testes novos: categoria, agrupamento e botão de arquivo); build ok.
+Playwright (computador e celular): 88 itens, 10 grupos, sem rolagem lateral nem erros; filtro, busca e PDF (200, application/pdf) ok.

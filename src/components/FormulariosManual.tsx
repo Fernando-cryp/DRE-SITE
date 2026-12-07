@@ -6,6 +6,7 @@ import type { Manual } from "@/modules/manuais/servico";
 
 const inicial: Retorno = {};
 
+/** As categorias já usadas são sugeridas pelo <datalist id="categorias-manuais"> da página de gestão. */
 export function FormularioManual({ manual }: { manual?: Manual }) {
   const [estado, acao, enviando] = useActionState(acaoSalvarManual, inicial);
   const formulario = useRef<HTMLFormElement>(null);
@@ -28,6 +29,11 @@ export function FormularioManual({ manual }: { manual?: Manual }) {
         <label>Ferramenta<input name="nome" defaultValue={manual?.nome} maxLength={60} required placeholder="Ex.: EOL" /></label>
         <label>Link de acesso<input name="endereco" type="url" inputMode="url" defaultValue={manual?.endereco} maxLength={300} placeholder="https://..." /></label>
       </div>
+      <label>
+        Categoria (opcional)
+        <input name="categoria" defaultValue={manual?.categoria} maxLength={40} list="categorias-manuais" placeholder="Ex.: SEI" />
+        <span className="dica-campo">Agrupa a página Manuais. Sem categoria, o item aparece em &quot;Outras ferramentas&quot;.</span>
+      </label>
       <label>Descrição (opcional)<input name="descricao" defaultValue={manual?.descricao} maxLength={200} placeholder="Para que serve a ferramenta" /></label>
       <div className="campos-duplos">
         <label>

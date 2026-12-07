@@ -100,3 +100,8 @@
 
 /* Dois campos lado a lado, que empilham em telas estreitas */
 .campos-duplos { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+/* Gestão de manuais: um bloco recolhível por categoria */
+.grupo-gestao { border: 1px solid var(--borda); border-radius: var(--raio); margin-bottom: .75rem; background: var(--branco); }
+.grupo-gestao > summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem; font-weight: 650; color: var(--azul-900); cursor: pointer; }
+.grupo-gestao[open] > summary { border-bottom: 1px solid var(--borda); }
+.grupo-gestao > .lista { padding: .5rem 1.1rem 1rem; }

@@ -203,3 +203,5 @@
 .link-externo { white-space: nowrap; }
 .link-externo .icone { margin-left: .2rem; vertical-align: -.15em; }
 .manual-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.navegacao-lateral .contagem { color: var(--texto-fraco); font-weight: 400; font-size: .9em; }
+.nota-fonte { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--borda); color: var(--texto-suave); font-size: .92rem; max-width: 70ch; }

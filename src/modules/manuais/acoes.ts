@@ -29,7 +29,7 @@ export async function acaoSalvarManual(_: Retorno, form: FormData): Promise<Reto
     }
     const sobrou = await salvar(
       consulta,
-      { id, nome: campo("nome"), descricao: campo("descricao"), endereco: campo("endereco"), email: campo("email") },
+      { id, nome: campo("nome"), categoria: campo("categoria"), descricao: campo("descricao"), endereco: campo("endereco"), email: campo("email") },
       { pdf: novo, remover: form.get("remover") === "on" },
     );
     await apagarPdf(sobrou);
