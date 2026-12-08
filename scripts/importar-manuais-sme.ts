@@ -15,7 +15,8 @@ import { salvar } from "../src/modules/manuais/servico.ts";
 
 const ORIGEM = "https://dresaomiguel.com.br/wp-content/uploads/";
 
-type Item = { nome: string; descricao: string; pdf?: string; link?: string; email?: string };
+// pdfNome: nome do arquivo ao baixar, quando o da origem não serve (está errado ou leva o nome de outra DRE).
+type Item = { nome: string; descricao: string; pdf?: string; pdfNome?: string; link?: string; email?: string };
 type Categoria = { categoria: string; itens: Item[] };
 
 /** Descrição padrão dos manuais do EOL: o que o manual ensina e a data da versão que consta no título. */
@@ -138,20 +139,12 @@ const dados: Categoria[] = [
     categoria: "Portal de Suporte",
     itens: [
       { nome: "Portal de Suporte da SME", descricao: "Abertura e acompanhamento de chamados de suporte da Secretaria Municipal de Educação.", link: "https://suporte.sme.prefeitura.sp.gov.br/" },
-      { nome: "Portal de Suporte: primeiro cadastro", descricao: "Como fazer o primeiro cadastro de servidor municipal no Portal de Suporte (Freshservice) e alterar o perfil.", pdf: "2025/07/Freshservice-Primeiro-Cadastro-e-Alteracao-de-Perfil.pdf" },
-      { nome: "Redefinir a senha do e-mail @edu", descricao: "Como redefinir a senha do e-mail institucional @edu de servidores municipais.", pdf: "2025/05/Reset-de-senha-de-e-mail-@EDU-Servidor.pdf" },
-      { nome: "Redefinir a senha do e-mail @sme", descricao: "Como redefinir a senha do e-mail institucional @sme de servidores municipais.", pdf: "2025/05/Reset-de-senha-de-e-mail-@SME-Servidor.pdf" },
-      { nome: "Redefinir a senha do Wi-Fi e da assinatura do SEI", descricao: "Como redefinir a senha do Wi-Fi e da assinatura interna do SEI de servidores municipais.", pdf: "2025/05/Reset-de-senha-wi-fi-Servidor-Atualizado.pdf" },
+      // O primeiro cadastro no Portal de Suporte e as redefinições de senha (e-mail @edu e @sme, Wi-Fi e assinatura do SEI)
+      // são passo a passo de uma tarefa só: em 08/12/2026 viraram Tutoriais (scripts/mover-manuais-para-tutoriais.ts).
     ],
   },
-  {
-    categoria: "Bens Patrimoniais",
-    itens: [
-      { nome: "Sistema de Bens Patrimoniais: manual do usuário", descricao: "Manual do usuário do Sistema de Bens Patrimoniais Móveis (SBPM). Versão de 30/05/2022.", pdf: "2025/04/manual_do_usurio_do_sistema_bpm_30_05_2022_1653940252.pdf" },
-      { nome: "Planilha modelo de inventário 2026", descricao: "Planilha modelo para o inventário de bens de 2026 (versão 3).", link: `${ORIGEM}2026/12/INVENTARIO-2026v3-Modelo.xlsx` },
-      { nome: "Portaria SF nº 90/2022 (bens móveis)", descricao: "Normas complementares para o registro e o controle de bens móveis no SBPM.", link: "https://legislacao.prefeitura.sp.gov.br/leis/portaria-90-de-20-de-abril-de-2022" },
-    ],
-  },
+  // Bens Patrimoniais (manual do SBPM, planilha de inventário 2026 e Portaria SF nº 90/2022) entrou na importação de
+  // 07/12/2026 e depois foi retirado do site pela gestão: fica fora daqui para não voltar sozinho ao rodar o script.
   {
     categoria: "SUPRI (almoxarifado)",
     itens: [
@@ -160,6 +153,67 @@ const dados: Categoria[] = [
       { nome: "SUPRI: nome lógico não cadastrado", descricao: "Apostila sobre como obter um nome lógico de material ainda não cadastrado no SUPRI.", link: `${ORIGEM}2026/02/SUPRI-APOSTILA-OBTENCAO-NOME-LOGICO-NAO-CADASTRADO.docx`, email: "suprisistemas@prefeitura.sp.gov.br" },
       { nome: "Preços praticados de materiais na PMSP", descricao: "Apostila sobre os preços praticados de materiais na Prefeitura, listada entre os materiais do SUPRI. Arquivo grande (mais de 20 MB), aberto no site de origem.", link: `${ORIGEM}2026/02/Manual_COBES.pdf` },
       { nome: "Decreto nº 31.057/1991 (SUPRI)", descricao: "Decreto municipal que trata do SUPRI, o Sistema Municipal de Suprimentos.", link: "https://legislacao.prefeitura.sp.gov.br/leis/decreto-31057-de-19-de-dezembro-de-1991/consolidado" },
+    ],
+  },
+  // --- Acrescentados em 08/12/2026, a partir da mesma wiki: só arquivos sem dados próprios da DRE São Miguel
+  // (os modelos de memorando, ofício e ata, o guia de promoção 2026 e parte dos formulários do estágio probatório
+  // trazem o cabeçalho, os e-mails ou o fluxo de lá e ficaram de fora).
+  {
+    categoria: "Evolução funcional",
+    itens: [
+      { nome: "Requerimento de evolução funcional", descricao: "Planilha de requerimento de evolução funcional dirigido à COGEP/SME, pela Lei nº 15.963/2014 (tempo, títulos ou os dois).", link: `${ORIGEM}2026/01/Requerimento-EVOLUCAO-Comunicado-547.xlsx` },
+      { nome: "Guia de remessa de títulos (SIGPEC 2026)", descricao: "Formulário para relacionar os títulos (cursos e eventos) enviados para a evolução funcional, com a declaração do servidor.", link: `${ORIGEM}2026/01/GUIA-DE-REMESSA-SIGPEC-2026.xlsx` },
+      { nome: "Guia de remessa de títulos (EOL)", descricao: "Planilha de relação de remessa de títulos e de servidores, usada no envio de documentos para a evolução funcional.", link: `${ORIGEM}2026/01/Guia-de-Remessa-EOL.xlsx` },
+      { nome: "Modelos de atestado (comunicado de 2024)", descricao: "Documento editável com os modelos de atestado para fins de evolução funcional.", link: `${ORIGEM}2026/01/Modelos-Comunicado-2024.docx` },
+      { nome: "Atestado do Quadro de Apoio (Portaria 3.276/09)", descricao: "Modelo editável do atestado para evolução funcional dos profissionais do Quadro de Apoio à Educação (Anexo II da Portaria SME nº 3.276/09).", link: `${ORIGEM}2026/01/MODELO-3-EQUIPE-DE-APOIO.docx` },
+      // Na origem, os nomes dos arquivos não batem com o conteúdo (o arquivo "MODELO-7" traz o modelo 9, e assim por diante):
+      // aqui o nome segue o que está escrito dentro de cada PDF.
+      { nome: "Modelo 3: atestado para evolução funcional", descricao: "Atestado de projeto pedagógico, trabalhos desenvolvidos e atividades com a comunidade.", pdf: "2026/01/MODELO-3.pdf", pdfNome: "Modelo-3-atestado.pdf" },
+      { nome: "Modelo 5: mérito em docência", descricao: "Atestado de mérito em docência para fins de evolução funcional.", pdf: "2026/01/MODELO-5-MERITO-DOCENTE.pdf", pdfNome: "Modelo-5-merito-em-docencia.pdf" },
+      { nome: "Modelo 6: projeto de apoio pedagógico", descricao: "Atestado do projeto de apoio pedagógico e do Programa Mais Educação São Paulo para fins de evolução funcional.", pdf: "2026/01/MODELO-6-APOIO-PEDAGOGICO.pdf", pdfNome: "Modelo-6-apoio-pedagogico.pdf" },
+      { nome: "Modelo 7: atividade supervisora", descricao: "Atestado de mérito por atividade supervisora para fins de evolução funcional.", pdf: "2026/01/MODELO-11-APRENDER-E-ENSINAR.pdf", pdfNome: "Modelo-7-atividade-supervisora.pdf" },
+      { nome: "Modelo 8: atestado para evolução funcional", descricao: "Atestado geral para fins de evolução funcional.", pdf: "2026/01/MODELO-12-PAEE-PPE.pdf", pdfNome: "Modelo-8-atestado.pdf" },
+      { nome: "Modelo 9: São Paulo Integral e Formação da Cidade", descricao: "Atestado do trabalho com participantes do São Paulo Integral (SPI) e da Formação da Cidade.", pdf: "2026/01/MODELO-7-ATIVIDADE-SUPERVISORA.pdf", pdfNome: "Modelo-9-SPI-e-Formacao-da-Cidade.pdf" },
+      { nome: "Modelo 10: professor orientador de área (POA)", descricao: "Atestado de exercício como professor orientador de área (POA) para fins de evolução funcional.", pdf: "2026/01/MODELO-8-POA.pdf", pdfNome: "Modelo-10-POA.pdf" },
+      { nome: "Modelo 11: Programa Aprender e Ensinar", descricao: "Atestado de mérito em docência no ciclo de alfabetização do Programa Aprender e Ensinar.", pdf: "2026/01/MODELO-9-SPI-E-FORMACAO-DA-CIDADE.pdf", pdfNome: "Modelo-11-Aprender-e-Ensinar.pdf" },
+      { nome: "Modelo 12: PAEE ou PPE", descricao: "Atestado de exercício como professor de atendimento educacional especializado (PAEE) ou de projeto especializado (PPE).", pdf: "2026/01/MODELO-10-PAEE-PEE.pdf", pdfNome: "Modelo-12-PAEE-PPE.pdf" },
+    ],
+  },
+  {
+    categoria: "Estágio probatório",
+    itens: [
+      { nome: "Anexo I: alteração da CEEP", descricao: "Modelo para pedir a alteração da portaria da Comissão Especial de Estágio Probatório (CEEP), com inclusão ou exclusão de membros.", link: `${ORIGEM}2026/01/Anexo-I-_-Alteracao-da-CEEP.docx` },
+      { nome: "Anexo II: alteração da relatoria", descricao: "Modelo para pedir a inclusão ou exclusão de relatores na portaria de relatoria do estágio probatório.", link: `${ORIGEM}2026/01/Anexo-II-_-Alteracao-da-Relatoria.docx` },
+      { nome: "Encaminhamento do diretor ao relator", descricao: "Modelo de encaminhamento da avaliação de 10, 20 ou 30 meses, do diretor de escola para o relator.", link: `${ORIGEM}2026/01/Encaminhamento_-Diretor-para-Relator.docx` },
+      { nome: "Encaminhamento do relator ao diretor", descricao: "Modelo de encaminhamento do relator ao diretor de escola ao fim de cada ciclo de avaliação.", link: `${ORIGEM}2026/01/Encaminhamento_-Relator-para-o-Diretor.docx` },
+      { nome: "Relatório circunstanciado", descricao: "Modelo de relatório para quando o servidor em estágio probatório muda de unidade de lotação ou exercício.", link: `${ORIGEM}2026/01/Relatorio-Circunstanciado.docx` },
+      { nome: "Relatório final da CEEP", descricao: "Modelo do relatório final da comissão de estágio probatório sobre o servidor avaliado.", link: `${ORIGEM}2026/01/Relatorio-Final-da-CEEP.docx` },
+    ],
+  },
+  {
+    categoria: "Rede Somos",
+    itens: [
+      { nome: "Rede Somos: apresentação", descricao: "Apresentação da Rede Somos, de cuidado com a saúde mental dos servidores, regulamentada pela Portaria nº 56/SEGES/2023.", pdf: "2026/01/Apresentacao-Rede-SOMOS-DREMP.pdf", pdfNome: "Apresentacao-Rede-Somos.pdf" },
+    ],
+  },
+  {
+    categoria: "Tecnologias para Aprendizagem",
+    itens: [
+      { nome: "Currículo da Cidade: Tecnologias (Fundamental)", descricao: "Currículo da Cidade de Tecnologias para Aprendizagem no Ensino Fundamental. Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2021/08/CC-Fund-Tec.pdf" },
+      { nome: "Currículo da Cidade: Tecnologias (EJA)", descricao: "Currículo da Cidade de Tecnologias para Aprendizagem na Educação de Jovens e Adultos. Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2021/08/CC-EJA-Tecnologias.pdf" },
+      { nome: "Orientações didáticas: Tecnologias para Aprendizagem", descricao: "Orientações didáticas do Currículo da Cidade para Tecnologias para Aprendizagem. Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2021/08/OD-Tecnologia-.pdf" },
+      { nome: "Revista Magistério nº 8: Tecnologias", descricao: "Edição da Revista Magistério dedicada às Tecnologias para Aprendizagem. Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2021/07/Revista_Magist_8_TPA-WEB.pdf" },
+      { nome: "Uso de tecnologias em contexto de pandemia", descricao: "O que a rede aprendeu com o uso de tecnologias na pandemia e como seguir aprendendo. Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2022/07/Uso-de-tecnologias-em-contexto-de-pandemia.pdf" },
+      { nome: "Da Informática Educativa à Educação Digital", descricao: "Trajetória das Tecnologias para Aprendizagem na rede municipal (2024). Acervo Digital da SME.", link: "https://acervodigital.sme.prefeitura.sp.gov.br/wp-content/uploads/2024/05/TecnologiasAprendizagem_9maio24.pdf" },
+      { nome: "Computação Desplugada (Unicamp)", descricao: "Atividades de computação sem computador, para usar em sala de aula. Site da Unicamp.", link: "https://desplugada.ime.unicamp.br/" },
+    ],
+  },
+  {
+    categoria: "Notícias e uso de imagem",
+    itens: [
+      { nome: "Modelo para escrever uma notícia", descricao: "Modelo editável com título, lide e demais partes de uma notícia sobre um evento ou projeto da escola.", link: `${ORIGEM}2025/05/Modelo_Noticia.docx` },
+      { nome: "Termo de autorização de uso de imagem", descricao: "Modelo de termo em que o responsável autoriza fotos e vídeos do estudante e a divulgação da imagem.", link: `${ORIGEM}2025/05/Autorizacao_Uso_de_Imagem.docx` },
+      { nome: "Cartilha Creative Commons", descricao: "O que são direito autoral e licenças Creative Commons, e como usar imagens e textos de terceiros.", pdf: "2025/05/CartilhaCCBrasil.pdf" },
     ],
   },
 ];
@@ -185,7 +239,7 @@ async function main() {
         if (existe) { pulados++; continue; }
         let arquivo: string | undefined;
         try {
-          const pdf = item.pdf ? { arquivo: (arquivo = await salvarPdf(await baixar(item.pdf))), nome: decodeURIComponent(item.pdf.split("/").pop()!) } : undefined;
+          const pdf = item.pdf ? { arquivo: (arquivo = await salvarPdf(await baixar(item.pdf))), nome: item.pdfNome ?? decodeURIComponent(item.pdf.split("/").pop()!) } : undefined;
           await salvar(q, { nome: item.nome, categoria, descricao: item.descricao, endereco: item.link ?? "", email: item.email ?? "" }, { pdf });
           criados++;
           console.log(`ok   ${categoria} > ${item.nome}`);

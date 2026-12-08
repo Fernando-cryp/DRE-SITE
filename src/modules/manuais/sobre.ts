@@ -22,6 +22,6 @@ export const SOBRE_CATEGORIA: Record<string, SobreCategoria> = {
       { rotulo: "Quem acessa", texto: "Servidores da Prefeitura entram pelo “Acesso ao SEI”. Quem não é servidor precisa primeiro se credenciar como usuário externo." },
       { rotulo: "Por onde começar", texto: "O manual do usuário (SME) traz o básico. RH, estágio e PTRF têm manuais próprios, e o procedimento operacional padrão mostra o passo a passo do trabalho no sistema." },
     ],
-    dica: { texto: "Esqueceu a senha de assinatura do SEI?", link: "/manuais?q=assinatura+sei", rotulo: "Veja como redefinir" },
+    dica: { texto: "Esqueceu a senha de assinatura do SEI?", link: "/tutoriais/como-redefinir-a-senha-do-wi-fi-e-da-assinatura-do-sei", rotulo: "Veja como redefinir" },
   },
 };

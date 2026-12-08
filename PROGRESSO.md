@@ -385,3 +385,18 @@ Horário informado pela DRE: **segunda a sexta, das 7h às 18h; sábado e doming
 - O texto foi escrito por nós a partir da página da wiki da DRE São Miguel, sem copiar. Fica em `src/modules/manuais/sobre.ts` (`SOBRE_CATEGORIA`), sem mudança no banco. Para explicar outra categoria, basta acrescentar uma entrada com o nome exato dela.
 - O quadro aparece ao navegar pela página (em todas as categorias ou só no SEI). Numa busca, não aparece, para a lista ficar enxuta.
 - Verificado no build de produção, no PC e no celular: sem rolagem lateral, sem erros no console e o link da dica encontra o manual certo. Testes 62/62, typecheck e build ok.
+
+## Novos manuais e manuais que viraram tutoriais (08/12/2026)
+
+Comparação com a wiki da DRE São Miguel; o usuário escolheu os itens 1 a 4 da lista sugerida. Cópia do banco antes da mudança: `../copia-manuais-tutoriais-2026-12-08.json` (fora do projeto).
+
+- **Novas categorias em Manuais** (`scripts/importar-manuais-sme.ts`, 31 itens):
+  - Evolução funcional (14): requerimento, guias de remessa, atestados editáveis e os modelos 3 e 5 a 12 em PDF. Na origem, os nomes dos PDFs não batem com o conteúdo; aqui o nome segue o que está escrito em cada um.
+  - Estágio probatório (6), Rede Somos (1), Tecnologias para Aprendizagem (7, do Acervo Digital da SME e da Unicamp) e Notícias e uso de imagem (3).
+- **Ficaram de fora** por terem cabeçalho, e-mails ou fluxo da DRE São Miguel: modelos de memorando, ofício e ata (o "Modelo ATA" é, na verdade, um ofício); guia de promoção por merecimento 2026; orientações do estágio probatório; parecer final; termo de encerramento; formulários de permissão no SEI e de TIC; manual de envio de notícias. O memorando de frequência não existe mais na origem. O link da Portaria 56/SEGES/2023 não pôde ser conferido.
+- **Viraram tutoriais** (`scripts/mover-manuais-para-tutoriais.ts`): o primeiro cadastro no Portal de Suporte (Sistemas da SME), a redefinição da senha do e-mail @edu e do @sme (E-mail institucional) e a do Wi-Fi e da assinatura do SEI (Rede e internet). O PDF é o mesmo arquivo; só a linha do manual saiu. Os manuais de sistemas (EOL, SEI etc.) continuaram em Manuais, porque são coleções consultadas por área.
+- **Novo tutorial**: "Como configurar a assinatura do e-mail institucional" (passos do Outlook na Web e o padrão do Manual de Identidade Visual 2025).
+- A dica do quadro do SEI agora leva ao tutorial da senha do Wi-Fi e da assinatura.
+- **Bens Patrimoniais**: os 3 itens tinham saído do banco depois de 07/12; a importação os recriou, eles foram removidos de novo e saíram do script.
+- **Pendente**: a página "Mande sua notícia" depende do e-mail e das regras de envio da nossa DRE. A da DRE São Miguel pede até 7 dias após o evento, de 3 a 10 fotos e o modelo de notícia.
+- Verificação: 79 PDFs em Manuais e os 4 PDFs dos tutoriais ok; testes 62/62, typecheck e build ok; Playwright em PC e celular sem rolagem lateral.
