@@ -130,6 +130,16 @@
 .linha-titulo { flex: 1 1 16rem; color: var(--azul-900); font-size: 1.2rem; font-weight: 600; }
 .linha-tutorial:hover .linha-titulo { text-decoration: underline; text-decoration-thickness: 2px; }
 .video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--raio); margin-block: 1.25rem .5rem; background: #000; }
+.sobre-categoria { margin-top: 1rem; padding: 1.25rem 1.4rem; background: var(--azul-50); border-left: 4px solid var(--azul); border-radius: var(--raio-p); }
+.sobre-categoria h3 { color: var(--azul-900); font-size: 1.1rem; font-weight: 650; }
+.sobre-categoria p { margin-top: .4rem; max-width: 70ch; }
+.sobre-categoria h4 { margin-top: 1rem; color: var(--azul-900); font-size: 1rem; font-weight: 650; }
+.sobre-categoria dl { display: grid; gap: .45rem; margin-top: .4rem; max-width: 70ch; }
+.sobre-categoria dt { display: inline; font-weight: 650; color: var(--azul-900); }
+.sobre-categoria dt::after { content: ": "; }
+.sobre-categoria dd { display: inline; margin: 0; }
+.sobre-categoria .sobre-dica { margin-top: 1rem; font-size: .95rem; }
+.sobre-categoria a { color: var(--azul); font-weight: 600; }
 .manual { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem !important; }
 
 /* Ramais ---------------------------------------------------------------- */

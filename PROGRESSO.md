@@ -378,3 +378,10 @@ Horário informado pela DRE: **segunda a sexta, das 7h às 18h; sábado e doming
 - Cada caixa traz o ícone num quadrado azul-claro, como nos Serviços, e embaixo do nome a quantidade real de tutoriais publicados ("3 tutoriais" ou "Nenhum tutorial ainda"). A contagem vem de `assuntosComContagem` (`src/modules/tutoriais/servico.ts`), uma consulta só, sem mudança no banco.
 - Ao passar o mouse, a borda fica azul e o fundo azul-claro.
 - Verificado com Playwright no build de produção, em PC, tablet e celular: alturas iguais, sem rolagem lateral e sem erros. Testes 62/62 e typecheck ok.
+
+## Manuais: explicação do SEI (08/12/2026)
+
+- Na categoria SEI da página Manuais entrou o quadro **"O que é o SEI"**, com um parágrafo de abertura e um resumo: para que serve, vantagens, quem acessa e por onde começar. No fim, o link "Esqueceu a senha de assinatura do SEI?" leva ao manual de redefinição.
+- O texto foi escrito por nós a partir da página da wiki da DRE São Miguel, sem copiar. Fica em `src/modules/manuais/sobre.ts` (`SOBRE_CATEGORIA`), sem mudança no banco. Para explicar outra categoria, basta acrescentar uma entrada com o nome exato dela.
+- O quadro aparece ao navegar pela página (em todas as categorias ou só no SEI). Numa busca, não aparece, para a lista ficar enxuta.
+- Verificado no build de produção, no PC e no celular: sem rolagem lateral, sem erros no console e o link da dica encontra o manual certo. Testes 62/62, typecheck e build ok.

@@ -9,6 +9,7 @@ import { usuarioAtual } from "@/lib/sessao";
 import { procurar } from "@/lib/busca";
 import { camposDoManual } from "@/modules/busca/servico";
 import { listar, porCategoria, tipoDeArquivo, type Manual } from "@/modules/manuais/servico";
+import { SOBRE_CATEGORIA, type SobreCategoria } from "@/modules/manuais/sobre";
 // Manuais, ramais e tutoriais são editados pelo mesmo papel (administrador ou editor TIC).
 import { podeEditar } from "@/modules/tutoriais/servico";
 
@@ -90,6 +91,8 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
             grupos.map((g) => (
               <section key={g.categoria} className="grupo">
                 <h2>{g.categoria}</h2>
+                {/* Na busca, só a lista: a apresentação da categoria aparece ao navegar. */}
+                {!busca && SOBRE_CATEGORIA[g.categoria] && <Sobre s={SOBRE_CATEGORIA[g.categoria]} />}
                 <ul className="linhas manuais">
                   {g.itens.map((m) => <ItemManual key={m.id} m={m} />)}
                 </ul>
@@ -105,6 +108,22 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
         </div>
       </div>
     </>
+  );
+}
+
+function Sobre({ s }: { s: SobreCategoria }) {
+  return (
+    <div className="sobre-categoria">
+      <h3>{s.titulo}</h3>
+      <p>{s.texto}</p>
+      <h4>Em resumo</h4>
+      <dl>
+        {s.resumo.map((r) => (
+          <div key={r.rotulo}><dt>{r.rotulo}</dt><dd>{r.texto}</dd></div>
+        ))}
+      </dl>
+      {s.dica && <p className="sobre-dica">{s.dica.texto} <Link href={s.dica.link}>{s.dica.rotulo}</Link>.</p>}
+    </div>
   );
 }
 
