@@ -1,7 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { acaoCriarCategoria, acaoExcluirCategoria, acaoSalvarNoticia, type Retorno } from "@/modules/noticias/acoes";
+import Link from "next/link";
+import { acaoCriarCategoria, acaoExcluirCategoria, acaoSalvarNoticia, acaoTrocarCategoria, type Retorno } from "@/modules/noticias/acoes";
 import { Texto } from "./Texto";
 import { useAvisoAoSair } from "./useAvisoAoSair";
 
@@ -93,21 +94,30 @@ export function FormularioNoticia({ categorias, hoje, noticia }: {
   );
 }
 
-export function Categorias({ categorias }: { categorias: Item[] }) {
+export function Categorias({ categorias, contagem, ativa }: { categorias: Item[]; contagem: Record<number, number>; ativa?: number }) {
   const [criada, criar, criando] = useActionState(acaoCriarCategoria, inicial);
   const [excluida, excluir, excluindo] = useActionState(acaoExcluirCategoria, inicial);
   return (
     <>
-      <ul className="minhas">
-        {categorias.map((c) => (
-          <li key={c.id} className="linha-assunto">
-            <span>{c.nome}</span>
-            <form action={excluir}>
-              <input type="hidden" name="id" value={c.id} />
-              <button type="submit" className="secundario botao-pequeno" disabled={excluindo} aria-label={`Excluir categoria ${c.nome}`}>Excluir</button>
-            </form>
-          </li>
-        ))}
+      <ul className="categorias-gestao">
+        {categorias.map((c) => {
+          const n = contagem[c.id] ?? 0;
+          return (
+            <li key={c.id}>
+              <Link href={ativa === c.id ? "/admin/noticias" : `/admin/noticias?categoria=${c.id}`} aria-current={ativa === c.id ? "true" : undefined}
+                title={ativa === c.id ? "Mostrar todas as categorias" : `Mostrar só ${c.nome}`}>
+                <span>{c.nome}</span><span className="contagem">{n}</span>
+              </Link>
+              {/* Com notícias, a categoria não pode sair: o botão só aparece quando ela está vazia. */}
+              {n === 0 && (
+                <form action={excluir}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <button type="submit" className="secundario botao-pequeno" disabled={excluindo} aria-label={`Excluir categoria ${c.nome}`}>Excluir</button>
+                </form>
+              )}
+            </li>
+          );
+        })}
       </ul>
       <form action={criar} className="formulario" style={{ marginTop: "1rem" }}>
         <label>Nova categoria<input name="nome" maxLength={60} required /></label>
@@ -115,5 +125,31 @@ export function Categorias({ categorias }: { categorias: Item[] }) {
       </form>
       <div role="status">{(criada.erro || excluida.erro) && <p className="aviso aviso-erro">{criada.erro || excluida.erro}</p>}</div>
     </>
+  );
+}
+
+/** Troca a categoria direto na lista: o botão só se ativa quando outra categoria é escolhida. */
+export function TrocarCategoria({ id, titulo, categoriaId, categorias }: { id: number; titulo: string; categoriaId: number; categorias: Item[] }) {
+  const [estado, acao, enviando] = useActionState(acaoTrocarCategoria, inicial);
+  const [escolhida, setEscolhida] = useState(categoriaId);
+  // Depois de salvar, a lista volta do servidor com a nova categoria: a escolha passa a ser a atual.
+  const mudou = escolhida !== categoriaId;
+  return (
+    // Enviado por onSubmit: com action direto, o React limpa o formulário depois de salvar e o seletor volta à opção antiga.
+    <form className="trocar-categoria" onSubmit={(e) => {
+      e.preventDefault();
+      const dados = new FormData(e.currentTarget);
+      startTransition(() => acao(dados));
+    }}>
+      <input type="hidden" name="id" value={id} />
+      <label className="trocar-categoria-rotulo" htmlFor={`categoria-${id}`}>Categoria<span className="oculto"> de “{titulo}”</span></label>
+      <select id={`categoria-${id}`} className="campo" name="categoria" value={escolhida} onChange={(e) => setEscolhida(Number(e.target.value))}>
+        {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+      </select>
+      {mudou && <button type="submit" className="botao-pequeno" disabled={enviando}>{enviando ? "Movendo…" : "Mover"}</button>}
+      <span role="status" className="trocar-categoria-aviso">
+        {estado.erro ? <span className="erro-texto">{estado.erro}</span> : !mudou && estado.ok ? <span className="ok-texto">{estado.ok}</span> : null}
+      </span>
+    </form>
   );
 }

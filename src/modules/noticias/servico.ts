@@ -185,3 +185,16 @@ export async function excluir(q: Consulta, id: number) {
   await q("DELETE FROM noticias WHERE id = $1", [id]);
   return anterior.capa;
 }
+
+/** Troca só a categoria, sem mexer no texto, na data nem na capa (usada direto na lista da gestão). */
+export async function trocarCategoria(q: Consulta, usuarioId: number, id: number, categoriaId: number) {
+  if (!Number.isInteger(id) || id < 1) throw new ErroDeUso("Notícia inválida.");
+  const [categoria] = await q("SELECT nome FROM categorias WHERE id = $1", [Number.isInteger(categoriaId) ? categoriaId : 0]);
+  if (!categoria) throw new ErroDeUso("Escolha uma categoria.");
+  const [l] = await q(
+    "UPDATE noticias SET categoria_id = $2, atualizado_por = $3, atualizado_em = now() WHERE id = $1 RETURNING id",
+    [id, categoriaId, usuarioId],
+  );
+  if (!l) throw new ErroDeUso("Notícia não encontrada.");
+  return String(categoria.nome);
+}

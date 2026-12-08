@@ -99,12 +99,6 @@ export default async function Manuais({ searchParams }: { searchParams: Promise<
               </section>
             ))
           )}
-          {lista && lista.length > 0 && (
-            <p className="nota-fonte">
-              Os manuais são materiais da Secretaria Municipal de Educação e de outros órgãos públicos.
-              Parte deles foi reunida a partir da <a href="https://dresaomiguel.com.br/wiki/" target="_blank" rel="noopener noreferrer">wiki da DRE São Miguel<span className="oculto"> (abre em nova aba)</span></a>.
-            </p>
-          )}
         </div>
       </div>
     </>

@@ -153,3 +153,13 @@ export async function historico(q: Consulta, limite = 100): Promise<ReservaHisto
     canceladoPor: l.cancelado_por_nome ?? null, canceladoEm: l.cancelado_em ?? null,
   }));
 }
+
+/**
+ * Exclui a reserva de vez, em qualquer situação: passada, em andamento, futura, recusada ou cancelada.
+ * Feito à mão pelo gestor, para tirar do calendário e do histórico o que não deve ficar marcado. Nada é excluído sozinho.
+ */
+export async function excluirReserva(q: Consulta, id: number) {
+  if (!Number.isInteger(id) || id < 1) throw new ErroDeUso("Reserva inválida.");
+  const [linha] = await q("DELETE FROM reservas WHERE id = $1 RETURNING id", [id]);
+  if (!linha) throw new ErroDeUso("Esta reserva já foi excluída.");
+}

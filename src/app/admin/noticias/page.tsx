@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Categorias } from "@/components/FormulariosNoticia";
+import { Categorias, TrocarCategoria } from "@/components/FormulariosNoticia";
 import { TituloGestao } from "@/components/Gestao";
 import { Icone } from "@/components/Icones";
 import { dataDaNoticia, enderecoDaNoticia } from "@/components/Noticia";
 import { consulta } from "@/db";
 import { exigirEditorNoticias } from "@/lib/sessao";
+import { combinaBusca } from "@/lib/texto";
 import { listar, listarCategorias, situacao, type Situacao } from "@/modules/noticias/servico";
 
 export const dynamic = "force-dynamic";
@@ -17,13 +18,40 @@ const selo: Record<Situacao, { classe: string; texto: string }> = {
   rascunho: { classe: "selo", texto: "Rascunho" },
 };
 
-export default async function GerenciarNoticias({ searchParams }: { searchParams: Promise<{ salvo?: string; excluida?: string; situacao?: string }> }) {
+const SITUACOES = [
+  { valor: undefined, rotulo: "Todas" },
+  { valor: "publicada", rotulo: "Publicadas" },
+  { valor: "agendada", rotulo: "Agendadas" },
+  { valor: "rascunho", rotulo: "Rascunhos" },
+] as const;
+
+type Busca = { salvo?: string; excluida?: string; situacao?: string; categoria?: string; q?: string };
+
+/** Endereço da lista mantendo os outros filtros. */
+const endereco = (p: { situacao?: string; categoria?: number; q?: string }) => {
+  const s = new URLSearchParams();
+  if (p.situacao) s.set("situacao", p.situacao);
+  if (p.categoria) s.set("categoria", String(p.categoria));
+  if (p.q) s.set("q", p.q);
+  const texto = s.toString();
+  return `/admin/noticias${texto ? `?${texto}` : ""}`;
+};
+
+export default async function GerenciarNoticias({ searchParams }: { searchParams: Promise<Busca> }) {
   await exigirEditorNoticias();
   const p = await searchParams;
   const [todas, categorias] = await Promise.all([listar(consulta, { rascunhos: true, limite: 500, semTexto: true }), listarCategorias(consulta)]);
   const filtro = (["publicada", "agendada", "rascunho"] as const).find((s) => s === p.situacao);
-  const lista = filtro ? todas.filter((n) => situacao(n) === filtro) : todas;
-  const contar = (s: Situacao) => todas.filter((n) => situacao(n) === s).length;
+  const categoria = categorias.find((c) => String(c.id) === p.categoria);
+  const busca = String(p.q ?? "").trim().slice(0, 100);
+
+  // Categoria e busca valem para tudo; a situação filtra por último, para as contagens das abas mostrarem quantas há em cada uma.
+  const base = todas.filter((n) => (!categoria || n.categoriaId === categoria.id) && (!busca || combinaBusca(n.titulo, busca)));
+  const lista = filtro ? base.filter((n) => situacao(n) === filtro) : base;
+  const contar = (s?: Situacao) => (s ? base.filter((n) => situacao(n) === s).length : base.length);
+  const porCategoria: Record<number, number> = {};
+  for (const n of todas) porCategoria[n.categoriaId] = (porCategoria[n.categoriaId] ?? 0) + 1;
+  const comFiltro = Boolean(filtro || categoria || busca);
 
   return (
     <>
@@ -35,51 +63,76 @@ export default async function GerenciarNoticias({ searchParams }: { searchParams
       {p.excluida && <p className="aviso aviso-ok" role="status">Notícia excluída.</p>}
 
       <div className="gestao-colunas">
-        <section aria-label="Lista de notícias">
-          <nav className="filtros" aria-label="Filtrar por situação" style={{ marginBottom: "1rem" }}>
-            <Link href="/admin/noticias" aria-current={!filtro ? "true" : undefined}>Todas ({todas.length})</Link>
-            <Link href="/admin/noticias?situacao=publicada" aria-current={filtro === "publicada" ? "true" : undefined}>Publicadas ({contar("publicada")})</Link>
-            <Link href="/admin/noticias?situacao=agendada" aria-current={filtro === "agendada" ? "true" : undefined}>Agendadas ({contar("agendada")})</Link>
-            <Link href="/admin/noticias?situacao=rascunho" aria-current={filtro === "rascunho" ? "true" : undefined}>Rascunhos ({contar("rascunho")})</Link>
-          </nav>
+        <section aria-label="Lista de notícias" className="noticias-gestao-area">
+          <div className="noticias-ferramentas">
+            <form action="/admin/noticias" className="busca" role="search">
+              {filtro && <input type="hidden" name="situacao" value={filtro} />}
+              {categoria && <input type="hidden" name="categoria" value={categoria.id} />}
+              <label htmlFor="q" className="oculto">Buscar notícia pelo título</label>
+              <div className="busca-campo">
+                <input id="q" name="q" type="search" defaultValue={busca} placeholder="Buscar pelo título" />
+                <button type="submit"><Icone nome="lupa" /><span className="oculto">Buscar</span></button>
+              </div>
+            </form>
+            <nav className="filtros" aria-label="Filtrar por situação">
+              {SITUACOES.map((s) => (
+                <Link key={s.rotulo} href={endereco({ situacao: s.valor, categoria: categoria?.id, q: busca })} aria-current={filtro === s.valor ? "true" : undefined}>
+                  {s.rotulo} ({contar(s.valor)})
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          {comFiltro && (
+            <p className="resultado-info">
+              {lista.length === 1 ? "1 notícia" : `${lista.length} notícias`}
+              {categoria && <> em <strong>{categoria.nome}</strong></>}
+              {busca && <> com “<strong>{busca}</strong>”</>}
+              {" · "}<Link href="/admin/noticias">Limpar filtros</Link>
+            </p>
+          )}
 
           {lista.length === 0 ? (
             <div className="vazio">
               <Icone nome="jornal" />
-              <strong>{filtro ? "Nenhuma notícia nesta situação" : "Nenhuma notícia cadastrada"}</strong>
-              {!filtro && <p><Link href="/admin/noticias/novo">Escreva a primeira notícia</Link>.</p>}
+              <strong>{comFiltro ? "Nenhuma notícia com esses filtros" : "Nenhuma notícia cadastrada"}</strong>
+              {comFiltro ? <p><Link href="/admin/noticias">Ver todas as notícias</Link>.</p> : <p><Link href="/admin/noticias/novo">Escreva a primeira notícia</Link>.</p>}
             </div>
           ) : (
-            <div className="tabela-envoltorio">
-              <table className="tabela">
-                <thead>
-                  <tr><th scope="col">Título</th><th scope="col">Categoria</th><th scope="col">Publicação</th><th scope="col">Situação</th><th scope="col"><span className="oculto">Ações</span></th></tr>
-                </thead>
-                <tbody>
-                  {lista.map((n) => {
-                    const s = selo[situacao(n)];
-                    return (
-                      <tr key={n.id}>
-                        <td><Link href={`/admin/noticias/${n.id}`}>{n.titulo}</Link></td>
-                        <td>{n.categoria}</td>
-                        <td className="numero" style={{ textAlign: "left" }}><time dateTime={n.data}>{dataDaNoticia(n.data)}</time></td>
-                        <td><span className={s.classe}>{s.texto}</span></td>
-                        <td className="numero">
-                          <Link href={enderecoDaNoticia(n)} aria-label={`Ver “${n.titulo}” no portal`} title="Ver no portal"><Icone nome="olho" /></Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <ul className="noticias-gestao">
+              {lista.map((n) => {
+                const s = selo[situacao(n)];
+                return (
+                  <li key={n.id} className="noticia-gestao">
+                    <div className="noticia-gestao-capa" aria-hidden="true">
+                      {/* Prévia direta, sem next/image: a capa de um rascunho só é liberada para quem está logado. */}
+                      {n.capa ? <img src={`/noticias/${n.slug}/capa?v=${n.capa.slice(0, 8)}`} alt="" loading="lazy" /> : <Icone nome="jornal" />}
+                    </div>
+                    <div className="noticia-gestao-corpo">
+                      <Link href={`/admin/noticias/${n.id}`} className="noticia-gestao-titulo">{n.titulo}</Link>
+                      <p className="noticia-gestao-meta">
+                        <span className={s.classe}>{s.texto}</span>
+                        <time dateTime={n.data}>{dataDaNoticia(n.data)}</time>
+                      </p>
+                      <div className="noticia-gestao-rodape">
+                        <TrocarCategoria id={n.id} titulo={n.titulo} categoriaId={n.categoriaId} categorias={categorias} />
+                        <div className="noticia-gestao-acoes">
+                          <Link href={`/admin/noticias/${n.id}`} className="botao botao-claro botao-pequeno"><Icone nome="editar" />Editar</Link>
+                          <Link href={enderecoDaNoticia(n)} className="botao botao-claro botao-pequeno" aria-label={`Ver “${n.titulo}” no portal`}><Icone nome="olho" />Ver</Link>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </section>
 
         <section className="painel">
           <h2>Categorias</h2>
-          <p className="ajuda" style={{ marginTop: 0, marginBottom: ".75rem" }}>Só é possível excluir uma categoria sem notícias.</p>
-          <Categorias categorias={categorias} />
+          <p className="ajuda" style={{ marginTop: 0, marginBottom: ".75rem" }}>Clique numa categoria para ver só as notícias dela. Só dá para excluir uma categoria vazia.</p>
+          <Categorias categorias={categorias} contagem={porCategoria} ativa={categoria?.id} />
         </section>
       </div>
     </>

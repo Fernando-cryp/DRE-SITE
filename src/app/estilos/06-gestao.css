@@ -78,7 +78,9 @@
 
 @media (max-width: 64rem) {
   .gestao { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1.25rem; }
-  .gestao-menu { position: static; }
+  /* min-width: 0 deixa a lista de áreas rolar dentro dela mesma, sem alargar a página no celular. */
+  .gestao-menu { position: static; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .gestao-menu nav { min-width: 0; }
   .gestao-perfil { display: none; }
   .gestao-menu ul { display: flex; gap: .35rem; overflow-x: auto; padding-bottom: .35rem; scrollbar-width: thin; }
   .gestao-menu nav a { white-space: nowrap; border: 1px solid var(--borda); }
@@ -87,8 +89,9 @@
   .gestao-colunas { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 40rem) {
-  .gestao-titulo-acoes { width: 100%; }
-  .tabela th, .tabela td { padding: .7rem .75rem; }
+  /* No celular a capa sai: o título e os controles ficam com a largura toda. */
+  .noticia-gestao { grid-template-columns: minmax(0, 1fr); }
+  .noticia-gestao-capa { display: none; }
 }
 
 /* Prévia da notícia no formulário */
@@ -105,3 +108,44 @@
 .grupo-gestao > summary { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.1rem; font-weight: 650; color: var(--azul-900); cursor: pointer; }
 .grupo-gestao[open] > summary { border-bottom: 1px solid var(--borda); }
 .grupo-gestao > .lista { padding: .5rem 1.1rem 1rem; }
+
+/* Reservas: cancelar e excluir lado a lado; a confirmação abre embaixo */
+.reserva-acoes { display: grid; gap: .5rem; justify-items: start; }
+.reserva-acoes > p { margin: 0; }
+.reserva-acoes .cancelar { margin-top: 0; }
+
+/* Gestão de notícias: busca e filtros no topo; cada notícia em uma linha com capa, situação, categoria e ações */
+.noticias-ferramentas { display: grid; gap: .85rem; margin-bottom: 1rem; }
+.noticias-ferramentas .busca { max-width: none; }
+.noticias-gestao { display: grid; background: var(--branco); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra-1); overflow: hidden; }
+.noticia-gestao { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 1rem 1.25rem; align-items: start; padding: 1rem 1.15rem; }
+.noticia-gestao + .noticia-gestao { border-top: 1px solid var(--borda); }
+.noticia-gestao:hover { background: var(--azul-50); }
+.noticia-gestao-capa { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: var(--raio-p); background: var(--superficie); color: var(--texto-fraco); overflow: hidden; }
+.noticia-gestao-capa img { width: 100%; height: 100%; object-fit: cover; }
+.noticia-gestao-corpo { display: grid; gap: .45rem; min-width: 0; }
+.noticia-gestao-rodape { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; margin-top: .25rem; }
+.trocar-categoria-rotulo { color: var(--texto-suave); font-size: .88rem; font-weight: 600; }
+.noticia-gestao-titulo { color: var(--azul-900); font-weight: 650; font-size: 1.05rem; line-height: 1.3; text-decoration: none; overflow-wrap: anywhere; }
+.noticia-gestao-titulo:hover { color: var(--azul); text-decoration: underline; }
+.noticia-gestao-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .75rem; color: var(--texto-suave); font-size: .9rem; }
+.noticia-gestao-acoes { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.trocar-categoria { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.trocar-categoria select { width: auto; max-width: 100%; min-height: 2.25rem; padding: .3rem .65rem; font-size: .9rem; }
+.trocar-categoria-aviso { font-size: .88rem; font-weight: 600; }
+.ok-texto { color: var(--verde); }
+.erro-texto { color: var(--vermelho); }
+
+/* Categorias com contagem: clicar filtra a lista */
+.categorias-gestao { display: grid; gap: .25rem; }
+.categorias-gestao li { display: flex; align-items: center; gap: .5rem; }
+.categorias-gestao a { flex: 1; display: flex; justify-content: space-between; gap: .5rem; padding: .5rem .7rem; border-radius: var(--raio-p); color: var(--texto); text-decoration: none; }
+.categorias-gestao a:hover { background: var(--azul-50); color: var(--azul); }
+.categorias-gestao a[aria-current] { background: var(--azul-100); color: var(--azul-900); font-weight: 650; }
+.categorias-gestao .contagem { color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 40rem) {
+  /* No celular a capa sai: o título e os controles ficam com a largura toda. */
+  .noticia-gestao { grid-template-columns: minmax(0, 1fr); }
+  .noticia-gestao-capa { display: none; }
+}

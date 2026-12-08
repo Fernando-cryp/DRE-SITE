@@ -400,3 +400,15 @@ Comparação com a wiki da DRE São Miguel; o usuário escolheu os itens 1 a 4 d
 - **Bens Patrimoniais**: os 3 itens tinham saído do banco depois de 07/12; a importação os recriou, eles foram removidos de novo e saíram do script.
 - **Pendente**: a página "Mande sua notícia" depende do e-mail e das regras de envio da nossa DRE. A da DRE São Miguel pede até 7 dias após o evento, de 3 a 10 fotos e o modelo de notícia.
 - Verificação: 79 PDFs em Manuais e os 4 PDFs dos tutoriais ok; testes 62/62, typecheck e build ok; Playwright em PC e celular sem rolagem lateral.
+
+## Gestão de notícias, exclusão de reservas e nota dos manuais (08/12/2026)
+
+- **Gestão > Notícias** com novo layout:
+  - busca pelo título e abas de situação com contagem;
+  - cada notícia numa linha com a capa em miniatura (sai no celular), a situação, a data e os botões Editar e Ver;
+  - **troca de categoria direto na lista**: o botão "Mover" aparece ao escolher outra categoria; muda só a categoria (`trocarCategoria`), sem mexer no texto, na data ou na capa;
+  - no painel Categorias, a quantidade de notícias de cada uma; clicar filtra a lista, e o botão Excluir só aparece em categoria vazia.
+- **Gestão > Auditório**: "Excluir reserva" nas próximas reservas confirmadas e no histórico. Vale para reserva passada, de hoje, futura, recusada ou cancelada, e é sempre manual, com confirmação. A reserva sai de vez do banco (`excluirReserva`) e, com isso, do calendário e do histórico.
+- **Manuais**: saiu a nota sobre a origem dos materiais (wiki da DRE São Miguel) e a classe `nota-fonte` que só ela usava.
+- **Correção**: no celular, o menu da gestão alargava todas as páginas da gestão (rolagem lateral). O defeito era antigo; agora o menu rola dentro dele mesmo.
+- Testes: 65/65, com 3 novos em `tests/gestao-noticias-reservas.test.ts`. Typecheck e build ok. Playwright com login do usuário: troca de categoria testada (ida e volta, a notícia ficou como estava) e telas de notícias e auditório no PC e no celular sem rolagem lateral. Nenhuma reserva foi excluída no teste.

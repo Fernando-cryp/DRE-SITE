@@ -7,7 +7,7 @@ import { falhaDeAcao, lerId, lerIdOpcional, type RetornoAcao } from "@/lib/formu
 import { exigirEditorNoticias } from "@/lib/sessao";
 import { ErroDeUso } from "@/modules/usuarios/servico";
 import { apagarImagem, LIMITE_IMAGEM, salvarImagem } from "./arquivos";
-import { atualizar, criar, criarCategoria, excluir, excluirCategoria, validar } from "./servico";
+import { atualizar, criar, criarCategoria, excluir, excluirCategoria, trocarCategoria, validar } from "./servico";
 
 export type Retorno = RetornoAcao;
 
@@ -71,4 +71,17 @@ export async function acaoExcluirCategoria(_: Retorno, form: FormData): Promise<
   }
   revalidatePath("/", "layout");
   return {};
+}
+
+/** Muda a categoria direto na lista da gestão, sem abrir o formulário da notícia. */
+export async function acaoTrocarCategoria(_: Retorno, form: FormData): Promise<Retorno> {
+  const usuario = await exigirEditorNoticias();
+  let nome: string;
+  try {
+    nome = await trocarCategoria(consulta, usuario.id, lerId(form.get("id")), Number(form.get("categoria")));
+  } catch (erro) {
+    return falha(erro);
+  }
+  revalidatePath("/", "layout");
+  return { ok: `Movida para ${nome}.` };
 }

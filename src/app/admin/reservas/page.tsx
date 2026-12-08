@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CancelarReserva, Decidir } from "@/components/FormulariosAdminReserva";
+import { CancelarReserva, Decidir, ExcluirReserva } from "@/components/FormulariosAdminReserva";
 import { TituloGestao } from "@/components/Gestao";
 import { Icone } from "@/components/Icones";
 import { consulta } from "@/db";
@@ -21,6 +21,9 @@ function Dados({ r }: { r: Reserva }) {
   );
 }
 
+/** Data e horário por extenso, para a confirmação da exclusão. */
+const quando = (r: Reserva) => `${porExtenso(r.data, { day: "2-digit", month: "2-digit" })}, das ${r.inicio} às ${r.fim}`;
+
 const situacao = { confirmado: "Confirmada", recusado: "Recusada", cancelado: "Cancelada", pendente: "Sem análise" } as const;
 const cor = { confirmado: "selo-verde", recusado: "selo-vermelho", cancelado: "", pendente: "selo-amarelo" } as const;
 
@@ -41,7 +44,7 @@ export default async function Reservas() {
   const [pendentes, confirmadas, encerradas] = await Promise.all([pedidosPendentes(consulta), confirmadasFuturas(consulta), historico(consulta)]);
   return (
     <>
-      <TituloGestao titulo="Reservas do auditório" texto="Aprove ou recuse os pedidos. O sistema impede duas reservas confirmadas no mesmo horário.">
+      <TituloGestao titulo="Reservas do auditório" texto="Aprove ou recuse os pedidos. O sistema impede duas reservas confirmadas no mesmo horário. Para tirar uma reserva do calendário, mesmo que já tenha passado, use Excluir reserva.">
         <Link href="/auditorio" className="botao botao-claro"><Icone nome="calendario" />Ver calendário</Link>
       </TituloGestao>
       <div className="pilha">
@@ -61,7 +64,12 @@ export default async function Reservas() {
             <div className="vazio"><Icone nome="calendario" /><strong>Nenhuma reserva confirmada</strong></div>
           ) : (
             <ul className="lista">
-              {confirmadas.map((r) => <li key={r.id} className="pessoa"><Dados r={r} /><CancelarReserva id={r.id} /></li>)}
+              {confirmadas.map((r) => (
+                <li key={r.id} className="pessoa">
+                  <Dados r={r} />
+                  <div className="reserva-acoes"><CancelarReserva id={r.id} /><ExcluirReserva id={r.id} quando={quando(r)} /></div>
+                </li>
+              ))}
             </ul>
           )}
         </section>
@@ -75,7 +83,10 @@ export default async function Reservas() {
               {encerradas.map((r) => (
                 <li key={r.id} className="pessoa">
                   <Dados r={r} />
-                  <p><span className={`selo ${cor[r.status]}`}>{situacao[r.status]}</span> <Responsaveis r={r} /></p>
+                  <div className="reserva-acoes">
+                    <p><span className={`selo ${cor[r.status]}`}>{situacao[r.status]}</span> <Responsaveis r={r} /></p>
+                    <ExcluirReserva id={r.id} quando={quando(r)} />
+                  </div>
                 </li>
               ))}
             </ul>

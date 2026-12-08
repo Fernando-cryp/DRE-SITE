@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { consulta } from "@/db";
 import { falhaDeAcao, lerDecisao, lerId, type RetornoAcao } from "@/lib/formulario";
 import { exigirGestorAuditorio, exigirUsuario } from "@/lib/sessao";
-import { cancelarComoAdministrador, cancelarPedido, decidir, solicitar } from "./servico";
+import { cancelarComoAdministrador, cancelarPedido, decidir, excluirReserva, solicitar } from "./servico";
 
 export type Retorno = RetornoAcao;
 
@@ -62,4 +62,15 @@ export async function acaoCancelarReserva(_: Retorno, dados: FormData): Promise<
   }
   atualizarTelas();
   return {};
+}
+
+export async function acaoExcluirReserva(_: Retorno, dados: FormData): Promise<Retorno> {
+  await exigirGestorAuditorio();
+  try {
+    await excluirReserva(consulta, lerId(dados.get("id")));
+  } catch (erro) {
+    return falhaDeAcao(erro);
+  }
+  atualizarTelas();
+  return { ok: "Reserva excluída." };
 }
