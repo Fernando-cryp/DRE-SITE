@@ -8,6 +8,7 @@ import { consulta } from "@/db";
 import { exigirEditorTic } from "@/lib/sessao";
 import { acaoExcluir } from "@/modules/tutoriais/acoes";
 import { listarAssuntos, porId } from "@/modules/tutoriais/servico";
+import { usaBlob } from "@/lib/uploads";
 
 export const metadata = { title: "Editar tutorial" };
 
@@ -23,7 +24,7 @@ export default async function EditarTutorial({ params }: { params: Promise<{ id:
         </Link>
       </TituloGestao>
       <div className="painel gestao-formulario">
-        <FormularioTutorial assuntos={await listarAssuntos(consulta)} tutorial={tutorial} />
+        <FormularioTutorial assuntos={await listarAssuntos(consulta)} tutorial={tutorial} envioDireto={usaBlob()} />
       </div>
       <details className="cancelar zona-perigo">
         <summary>Excluir este tutorial</summary>

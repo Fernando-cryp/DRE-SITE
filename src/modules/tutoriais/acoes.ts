@@ -5,8 +5,7 @@ import { redirect } from "next/navigation";
 import { consulta } from "@/db";
 import { falhaDeAcao, lerId, lerIdOpcional, type RetornoAcao } from "@/lib/formulario";
 import { exigirEditorTic } from "@/lib/sessao";
-import { ErroDeUso } from "@/modules/usuarios/servico";
-import { apagarPdf, LIMITE_PDF, salvarPdf } from "./arquivos";
+import { apagarPdf, pdfDoFormulario } from "./arquivos";
 import { atualizar, criar, criarAssunto, excluir, excluirAssunto, validar, type Pdf } from "./servico";
 
 export type Retorno = RetornoAcao;
@@ -25,14 +24,7 @@ export async function acaoSalvar(_: Retorno, form: FormData): Promise<Retorno> {
       publicado: form.get("publicado") === "on",
       video: String(form.get("video") ?? ""),
     });
-    const enviado = form.get("pdf");
-    if (enviado instanceof File && enviado.size > 0) {
-      if (enviado.size > LIMITE_PDF) throw new ErroDeUso("O PDF deve ter no máximo 20 MB.");
-      novo = {
-        arquivo: await salvarPdf(new Uint8Array(await enviado.arrayBuffer())),
-        nome: enviado.name.slice(-120),
-      };
-    }
+    novo = await pdfDoFormulario(form);
     if (id) {
       const sobrou = await atualizar(consulta, usuario.id, id, dados, { pdf: novo, remover: form.get("remover") === "on" });
       await apagarPdf(sobrou);

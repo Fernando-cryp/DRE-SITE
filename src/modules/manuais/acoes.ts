@@ -5,8 +5,7 @@ import { consulta } from "@/db";
 import { falhaDeAcao, lerId, lerIdOpcional, type RetornoAcao } from "@/lib/formulario";
 import { exigirEditorTic } from "@/lib/sessao";
 // Os PDFs dos manuais usam o mesmo armazenamento (e as mesmas validações) dos tutoriais.
-import { apagarPdf, LIMITE_PDF, salvarPdf } from "@/modules/tutoriais/arquivos";
-import { ErroDeUso } from "@/modules/usuarios/servico";
+import { apagarPdf, pdfDoFormulario } from "@/modules/tutoriais/arquivos";
 import { excluir, salvar, type Pdf } from "./servico";
 
 export type Retorno = RetornoAcao;
@@ -22,11 +21,7 @@ export async function acaoSalvarManual(_: Retorno, form: FormData): Promise<Reto
   let novo: Pdf | undefined;
   try {
     const id = lerIdOpcional(form.get("id"));
-    const enviado = form.get("pdf");
-    if (enviado instanceof File && enviado.size > 0) {
-      if (enviado.size > LIMITE_PDF) throw new ErroDeUso("O PDF deve ter no máximo 20 MB.");
-      novo = { arquivo: await salvarPdf(new Uint8Array(await enviado.arrayBuffer())), nome: enviado.name.slice(-120) };
-    }
+    novo = await pdfDoFormulario(form);
     const sobrou = await salvar(
       consulta,
       { id, nome: campo("nome"), categoria: campo("categoria"), descricao: campo("descricao"), endereco: campo("endereco"), email: campo("email") },

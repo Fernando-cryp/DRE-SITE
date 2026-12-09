@@ -21,7 +21,8 @@ function politicaDeSeguranca(nonce: string, https: boolean) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self'",
+    // Portal na Vercel: a gestão envia PDFs do navegador direto ao Vercel Blob (src/components/envioDireto.ts).
+    `connect-src 'self'${process.env.BLOB_READ_WRITE_TOKEN ? " https://vercel.com" : ""}`,
     "frame-src https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",

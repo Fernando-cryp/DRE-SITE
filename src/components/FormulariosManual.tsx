@@ -1,14 +1,21 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { acaoSalvarManual, type Retorno } from "@/modules/manuais/acoes";
 import type { Manual } from "@/modules/manuais/servico";
+import { prepararPdf } from "./envioDireto";
 
 const inicial: Retorno = {};
 
-/** As categorias já usadas são sugeridas pelo <datalist id="categorias-manuais"> da página de gestão. */
-export function FormularioManual({ manual }: { manual?: Manual }) {
-  const [estado, acao, enviando] = useActionState(acaoSalvarManual, inicial);
+/**
+ * As categorias já usadas são sugeridas pelo <datalist id="categorias-manuais"> da página de gestão.
+ * envioDireto: portal na Vercel; o PDF vai do navegador direto ao Vercel Blob (ver envioDireto.ts).
+ */
+export function FormularioManual({ manual, envioDireto = false }: { manual?: Manual; envioDireto?: boolean }) {
+  const [estado, acao, salvando] = useActionState(acaoSalvarManual, inicial);
+  const [subindo, setSubindo] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState("");
+  const enviando = salvando || subindo;
   const formulario = useRef<HTMLFormElement>(null);
   // Depois de salvar: limpa tudo (ferramenta nova) ou só o arquivo escolhido (edição).
   useEffect(() => {
@@ -19,9 +26,19 @@ export function FormularioManual({ manual }: { manual?: Manual }) {
     });
   }, [estado, manual]);
   return (
-    <form ref={formulario} className="formulario" onSubmit={(e) => {
+    <form ref={formulario} className="formulario" onSubmit={async (e) => {
       e.preventDefault();
       const dados = new FormData(e.currentTarget);
+      setErroEnvio("");
+      setSubindo(true);
+      try {
+        await prepararPdf(dados, envioDireto);
+      } catch (erro) {
+        setErroEnvio(erro instanceof Error && erro.message.includes("20 MB") ? erro.message : "Não foi possível enviar o PDF. Tente novamente.");
+        return;
+      } finally {
+        setSubindo(false);
+      }
       startTransition(() => acao(dados));
     }}>
       {manual && <input type="hidden" name="id" value={manual.id} />}
@@ -45,7 +62,7 @@ export function FormularioManual({ manual }: { manual?: Manual }) {
       </div>
       {manual?.pdfNome && <label className="opcao"><input name="remover" type="checkbox" />Remover o PDF atual</label>}
       <p><button type="submit" disabled={enviando}>{enviando ? "Salvando..." : manual ? "Salvar" : "Adicionar"}</button></p>
-      <div role="status">{estado.erro ? <p className="aviso aviso-erro">{estado.erro}</p> : estado.ok && <p className="aviso aviso-ok">{estado.ok}</p>}</div>
+      <div role="status">{erroEnvio ? <p className="aviso aviso-erro">{erroEnvio}</p> : estado.erro ?<p className="aviso aviso-erro">{estado.erro}</p> : estado.ok && <p className="aviso aviso-ok">{estado.ok}</p>}</div>
     </form>
   );
 }

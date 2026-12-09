@@ -1,21 +1,37 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { acaoCriarAssunto, acaoExcluirAssunto, acaoSalvar, type Retorno } from "@/modules/tutoriais/acoes";
+import { prepararPdf } from "./envioDireto";
 
 const inicial: Retorno = {};
 type Item = { id: number; nome: string };
 
-export function FormularioTutorial({ assuntos, tutorial }: {
+/** envioDireto: portal na Vercel; o PDF vai do navegador direto ao Vercel Blob (ver envioDireto.ts). */
+export function FormularioTutorial({ assuntos, tutorial, envioDireto = false }: {
   assuntos: Item[];
+  envioDireto?: boolean;
   tutorial?: { id: number; titulo: string; assuntoId: number; conteudo: string; publicado: boolean; pdfNome: string | null; videoId: string | null };
 }) {
-  const [estado, acao, enviando] = useActionState(acaoSalvar, inicial);
+  const [estado, acao, salvando] = useActionState(acaoSalvar, inicial);
+  const [subindo, setSubindo] = useState(false);
+  const [erroEnvio, setErroEnvio] = useState("");
+  const enviando = salvando || subindo;
   return (
     // Enviado por onSubmit para não limpar os campos quando houver erro.
-    <form className="formulario" onSubmit={(e) => {
+    <form className="formulario" onSubmit={async (e) => {
       e.preventDefault();
       const dados = new FormData(e.currentTarget);
+      setErroEnvio("");
+      setSubindo(true);
+      try {
+        await prepararPdf(dados, envioDireto);
+      } catch (erro) {
+        setErroEnvio(erro instanceof Error && erro.message.includes("20 MB") ? erro.message : "Não foi possível enviar o PDF. Tente novamente.");
+        return;
+      } finally {
+        setSubindo(false);
+      }
       startTransition(() => acao(dados));
     }}>
       {tutorial && <input type="hidden" name="id" value={tutorial.id} />}
@@ -51,7 +67,7 @@ export function FormularioTutorial({ assuntos, tutorial }: {
         <label className="opcao"><input name="publicado" type="checkbox" defaultChecked={tutorial?.publicado} />Publicado (visível para todos)</label>
       </fieldset>
 
-      <div role="status">{estado.erro && <p className="aviso aviso-erro">{estado.erro}</p>}</div>
+      <div role="status">{(erroEnvio || estado.erro) && <p className="aviso aviso-erro">{erroEnvio || estado.erro}</p>}</div>
       <button type="submit" disabled={enviando}>{enviando ? "Salvando…" : "Salvar tutorial"}</button>
     </form>
   );

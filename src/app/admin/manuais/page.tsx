@@ -8,6 +8,7 @@ import { consulta } from "@/db";
 import { exigirEditorTic } from "@/lib/sessao";
 import { acaoExcluirManual } from "@/modules/manuais/acoes";
 import { listar, porCategoria } from "@/modules/manuais/servico";
+import { usaBlob } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Manuais" };
@@ -27,7 +28,7 @@ export default async function GerenciarManuais() {
       <div className="pilha">
         <section className="painel painel-destaque">
           <h2>Nova ferramenta</h2>
-          <FormularioManual />
+          <FormularioManual envioDireto={usaBlob()} />
         </section>
         <section>
           <h2 className="gestao-subtitulo">Ferramentas cadastradas ({lista.length})</h2>
@@ -41,7 +42,7 @@ export default async function GerenciarManuais() {
                 <ul className="lista">
                   {g.itens.map((m) => (
                     <li key={m.id} className="item-ramal">
-                      <FormularioManual manual={m} />
+                      <FormularioManual manual={m} envioDireto={usaBlob()} />
                       <details className="cancelar">
                         <summary>Excluir {m.nome}</summary>
                         <FormAcao acao={acaoExcluirManual} campos={{ id: m.id }}>
