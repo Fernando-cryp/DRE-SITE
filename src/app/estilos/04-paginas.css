@@ -231,10 +231,3 @@
 .link-externo .icone { margin-left: .2rem; vertical-align: -.15em; }
 .manual-acoes { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
 .navegacao-lateral .contagem { color: var(--texto-fraco); font-weight: 400; font-size: .9em; }
-
-/* Assinatura de e-mail: formulário à esquerda, prévia (fundo branco, como no e-mail) à direita */
-.colunas.assinatura-grade { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
-.assinatura-previa { background: #fff; border: 1px solid var(--borda); border-radius: var(--raio-p); padding: 1.25rem; margin: 1rem 0 1.25rem; overflow-x: auto; color: #000; }
-.assinatura-previa table { margin: 0; width: auto; }
-.assinatura-previa td { border-bottom: 0; }
-.assinatura-previa-painel h3 { margin-top: 1.5rem; }

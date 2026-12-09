@@ -47,9 +47,6 @@ export default async function Suporte() {
               <li>O seu setor e o equipamento usado.</li>
             </ol>
             <p className="aviso">Nunca envie a sua senha, nem para a equipe de suporte.</p>
-            <h2>Assinatura de e-mail</h2>
-            <p>Gere a sua assinatura no modelo oficial da DRE e cole no Outlook. É preciso entrar no portal.</p>
-            <p><Link href="/assinatura" className="botao botao-claro"><Icone nome="usuario" />Gerar minha assinatura</Link></p>
           </section>
           <section className="painel painel-destaque">
             <h2>Falar com a TIC</h2>
