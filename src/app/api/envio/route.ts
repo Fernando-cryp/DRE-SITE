@@ -14,8 +14,10 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(pedido: Request) {
   if (!usaBlob()) return Response.json({ error: "Envio direto desativado." }, { status: 404 });
+  // Só pedidos feitos pelas páginas do próprio portal (mesmo endereço).
   const origem = pedido.headers.get("origin");
-  if (origem && origem !== new URL(pedido.url).origin) return Response.json({ error: "Origem não permitida." }, { status: 403 });
+  const endereco = pedido.headers.get("x-forwarded-host") ?? pedido.headers.get("host");
+  if (origem && (!URL.canParse(origem) || new URL(origem).host !== endereco)) return Response.json({ error: "Origem não permitida." }, { status: 403 });
   try {
     const resposta = await handleUpload({
       request: pedido,
